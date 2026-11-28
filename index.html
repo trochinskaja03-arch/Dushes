@@ -141,7 +141,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .factlist span{display:block;margin-top:6px;font-size:14px;color:var(--muted);line-height:1.45}
 
 /* 4. три причини */
-.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
+.cards3{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:34px}
+@media (max-width:1100px){.cards3{grid-template-columns:1fr 1fr}}
 .card{background:#fff;border:2px solid var(--line);border-radius:var(--radius);padding:26px}
 .card__icon{width:52px;height:52px;border-radius:16px;background:var(--orange-soft);display:grid;place-items:center;margin-bottom:18px;color:var(--orange-hi)}
 .card__icon svg{width:28px;height:28px}
@@ -194,7 +195,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .color .btn{min-height:48px;font-size:15px}
 .sizes{display:grid;gap:6px}
 .size{appearance:none;-webkit-appearance:none;font:inherit;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 12px;min-height:44px;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 8px;min-width:0;line-height:1.15;text-align:left;transition:border-color .2s var(--ease),background .2s var(--ease);-webkit-tap-highlight-color:transparent}
-.size b{font-size:14px;font-weight:800}
+.size b{font-size:14px;font-weight:800;overflow-wrap:anywhere}
 .size span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .size:hover{border-color:#D8CFC7}
 .size[aria-checked="true"]{border-color:var(--ink)}
@@ -830,16 +831,16 @@ main > section > .wrap, .footer > .wrap{position:relative;z-index:1}
         <img src="img/hero.jpg" width="960" height="1200" fetchpriority="high" decoding="async"
              alt="Чотири стьобані ковдри Дюшес складені стосом у світлій спальні: біла, бузкова, ніжно-рожева і сіра з білим кантом">
       </picture>
-      <p class="hero__badge">Шиємо в Україні <span>·</span> власна студія</p>
+      <p class="hero__badge">Шиємо в Україні <span>·</span> власне виробництво</p>
     </div>
   </div>
 </section>
 
-<!-- ============ 4. ТРИ ПРИЧИНИ ============ -->
+<!-- ============ 4. ЧОТИРИ ПРИЧИНИ ============ -->
 <section class="section section--tint">
   <div class="wrap">
     <p class="kicker center">Чому Дюшес</p>
-    <h2 class="h2 center">Три причини взяти саме цю ковдру</h2>
+    <h2 class="h2 center">4 причини взяти саме цю ковдру</h2>
     <div class="cards3">
       <article class="card" data-appear>
         <div class="card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11M5 20h11"/><rect x="6.5" y="6" width="8" height="12" rx="1.2"/><path d="M6.5 9.5l8 2M6.5 13l8 2"/><path d="M14.5 15.5c2.5 0 4.5-1.5 4.5-4V4"/></svg></div>
@@ -849,12 +850,17 @@ main > section > .wrap, .footer > .wrap{position:relative;z-index:1}
       <article class="card" data-appear>
         <div class="card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5"/><circle cx="12" cy="13" r="4.5"/><path d="M8 6.5h.01M11 6.5h.01"/><path d="M9.5 14c1-1 2-1 2.5 0s1.5 1 2.5 0"/></svg></div>
         <h3>Легкий догляд</h3>
-        <p>Надійне фігурне стьобання фіксує наповнювач усередині: ковдри чудово переносять прання, швидко сохнуть, не збиваються та не втрачають колір роками.</p>
+        <p>Надійне фігурне стьобання фіксує наповнювач усередині: ковдри чудово переносять прання, швидко сохнуть і не збиваються.</p>
       </article>
       <article class="card" data-appear>
         <div class="card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14"/><path d="M5 19c3-4 6-7 9-9"/></svg></div>
         <h3>Безпечні матеріали</h3>
         <p>Ніжна гіпоалергенна мікрофібра та дихаючий шерстепон (напіввовна) не створюють «парникового ефекту» й підходять навіть для найчутливішої шкіри.</p>
+      </article>
+      <article class="card" data-appear>
+        <div class="card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></div>
+        <h3>Не втрачають колір і форму</h3>
+        <p>Стійкі барвники та щільне стьобання зберігають насичений колір і рівну форму ковдри навіть після багатьох прань.</p>
       </article>
     </div>
   </div>
@@ -873,7 +879,7 @@ main > section > .wrap, .footer > .wrap{position:relative;z-index:1}
 <!-- ============ 5. МАТЕРІАЛИ ============ -->
 <section class="section" id="materialy">
   <div class="wrap narrow">
-    <p class="kicker">Наповнення й розмір</p>
+    <p class="kicker">Наповнення і розмір</p>
     <h2 class="h2">Що всередині <em>і зовні</em></h2>
     <p class="lead">Характеристики однакові для всіх чотирьох кольорів.</p>
     <dl class="spec" data-spec></dl>
@@ -1060,7 +1066,7 @@ main > section > .wrap, .footer > .wrap{position:relative;z-index:1}
 
           <div class="field">
             <label for="f-comment">Коментар</label>
-            <textarea id="f-comment" name="comment" rows="3" placeholder="Ваш точний розмір (напр. 150×210), побажання, зручний час дзвінка"></textarea>
+            <textarea id="f-comment" name="comment" rows="3" placeholder="Побажання, зручний час дзвінка"></textarea>
           </div>
 
           <p class="formerror" data-form-error hidden></p>
@@ -1126,7 +1132,7 @@ main > section > .wrap, .footer > .wrap{position:relative;z-index:1}
         </ul>
         <ul class="factlist">
           <li><strong>4</strong><span>кольори на вибір</span></li>
-          <li><strong>3 розміри</strong><span>поширена розмірна сітка</span></li>
+          <li><strong>2 розміри</strong><span>півтораспальна та сімейна євро</span></li>
           <li><strong>14 днів</strong><span>на обмін або повернення</span></li>
         </ul>
       </div>
@@ -1164,7 +1170,7 @@ main > section > .wrap, .footer > .wrap{position:relative;z-index:1}
         <p>Однакові мікрофібра, шерстепон і фігурне стьобання в кожній одиниці, від першої до сотої.</p></article>
       <article class="card"><div class="card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M7 7l10 10M17 7 7 17"/></svg></div>
         <h3>Кольори й розміри під вас</h3>
-        <p>Чотири кольори та три розміри: полуторний, двоспальний, євро. Підберемо комплектацію під ваш асортимент чи номерний фонд.</p></article>
+        <p>Чотири кольори та два розміри: півтораспальна і сімейна євро. Підберемо комплектацію під ваш асортимент чи номерний фонд.</p></article>
       <article class="card"><div class="card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-6 4 4 6-8M14 7h6v6"/></svg></div>
         <h3>Умови за обсягом</h3>
         <p>Оптова ціна, графік поставок і відправка по всій Україні залежно від обсягу та частоти замовлень.</p></article>
@@ -1177,7 +1183,7 @@ main > section > .wrap, .footer > .wrap{position:relative;z-index:1}
         <p>Власна майстерня, промислові стьобальні машини та ручна перевірка кожного виробу. Без посередників: ви бачите, хто і як шиє вашу партію.</p>
         <ul class="prodsec__facts">
           <li><b>100%</b><span>власне виробництво</span></li>
-          <li><b>3</b><span>розміри в одній партії</span></li>
+          <li><b>2</b><span>розміри в одній партії</span></li>
           <li><b>4</b><span>кольори на вибір</span></li>
         </ul>
       </div>
@@ -1265,7 +1271,7 @@ main > section > .wrap, .footer > .wrap{position:relative;z-index:1}
     <p class="kicker">Документи</p>
     <h1 class="page__title" id="oferta-title">Договір публічної оферти</h1>
     <p class="legal__sub">про купівлю-продаж товарів дистанційним способом</p>
-    <p class="legal__date">м. <span data-legal="city"></span> · Редакція дійсна з <span data-legal="date"></span></p>
+    <p class="legal__date"><span data-legal="city"></span> · Редакція дійсна з <span data-legal="date"></span></p>
 
     <p>Цей договір є офіційною та публічною пропозицією Продавця укласти договір купівлі-продажу Товару, представленого на вебсайті <span data-legal="site"></span>. Цей договір є публічним, тобто відповідно до статті 633 Цивільного кодексу України, його умови є однаковими для всіх покупців незалежно від їх статусу (фізична особа, юридична особа, фізична особа-підприємець) без надання переваги одному покупцю перед іншим. Шляхом укладення цього Договору покупець у повному обсязі приймає умови та порядок оформлення замовлення, оплати товару, доставки товару, повернення товару, відповідальності за недобросовісне замовлення та усі інші умови договору. Договір вважається укладеним з моменту натискання кнопки «Підтвердити замовлення» (або «Оформити замовлення») на сторінці оформлення замовлення в Інтернет-магазині та отримання Покупцем від Продавця підтвердження замовлення в електронному вигляді або за телефоном.</p>
 
@@ -1351,8 +1357,10 @@ main > section > .wrap, .footer > .wrap{position:relative;z-index:1}
     <h2>10. Адреса та реквізити Продавця</h2>
     <ul class="legal__req">
       <li><b>Продавець:</b> <span data-legal="seller"></span></li>
-      <li><b>ІПН / ЄДРПОУ:</b> <span data-legal="ipn"></span></li>
-      <li><b>Юридична / поштова адреса:</b> <span data-legal="address"></span></li>
+      <li><b>Податковий номер (РНОКПП):</b> <span data-legal="ipn"></span></li>
+      <li><b>Реєстраційний номер ЄСВ:</b> <span data-legal="esv"></span></li>
+      <li><b>Юридична адреса:</b> <span data-legal="address"></span></li>
+      <li><b>Поштова адреса:</b> <span data-legal="postal"></span></li>
       <li><b>Поточний рахунок (IBAN):</b> <span data-legal="iban"></span></li>
       <li><b>Назва банку:</b> <span data-legal="bank"></span></li>
       <li><b>Телефон:</b> <span data-legal="phone"></span></li>
@@ -1454,7 +1462,8 @@ main > section > .wrap, .footer > .wrap{position:relative;z-index:1}
     <ul class="legal__req">
       <li><b>Продавець:</b> <span data-legal="seller"></span></li>
       <li><b>РНОКПП / ЄДРПОУ:</b> <span data-legal="ipn"></span></li>
-      <li><b>Адреса:</b> <span data-legal="address"></span></li>
+      <li><b>Юридична адреса:</b> <span data-legal="address"></span></li>
+      <li><b>Поштова адреса:</b> <span data-legal="postal"></span></li>
       <li><b>Телефон:</b> <span data-legal="phone"></span></li>
       <li><b>E-mail:</b> <span data-legal="email"></span></li>
     </ul>
@@ -1566,12 +1575,11 @@ main > section > .wrap, .footer > .wrap{position:relative;z-index:1}
    Ціну й знижки продублюйте в cloudflare-worker/worker.js (сервер рахує суму сам).
    ============================================================ */
 const CONFIG = {
-  price: 2699,                 // базова ціна (найменший розмір), ₴
+  price: 2199,                 // ціна найменшого розміру («від …» на головному екрані), ₴
   // Розміри: однакові для всіх кольорів. Ціну кожного розміру продублюйте в cloudflare-worker/worker.js (SIZES).
   sizes: [
-    { id: 'p', name: 'Полуторна',  dims: '140×205 / 150×210', price: 2699 },
-    { id: 'd', name: 'Двоспальна', dims: '175×205 / 180×210', price: 2699 },
-    { id: 'e', name: 'Євро',       dims: '200×220', price: 2699 }
+    { id: 'p', name: 'Півтора\u00ADспальна',  dims: '155×210', price: 2199 },
+    { id: 'e', name: 'Сімейна євро', dims: '200×220', price: 2499 }
   ],
   // Акція на честь запуску: безкоштовна доставка до цієї дати (київський час). Після неї блок акції ховається сам.
   promoUntil: '2026-12-31T23:59:59+02:00',
@@ -1582,7 +1590,7 @@ const CONFIG = {
     ['Тип виробу', 'Ковдра стьобана'],
     ['Матеріал чохла', 'Мікрофібра (100% гіпоалергенне мікроволокно)'],
     ['Наповнювач', 'Шерстепон (напіввовна: натуральна овеча вовна + силіконізоване волокно)'],
-    ['Доступні розміри', 'Полуторний (140×205 / 150×210 см), Двоспальний (175×205 / 180×210 см), Євро (200×220 см)'],
+    ['Доступні розміри', 'Півтораспальна (155×210 см), сімейна євро (200×220 см)'],
     ['Сезонність', 'Демісезонна / Зима (всесезонна)'],
     ['Спосіб фіксації наповнювача', 'Фігурне стьобання по всій площі'],
     ['Оздоблення краю', 'Декоративна окантовка (білий кант)'],
@@ -1594,8 +1602,10 @@ const CONFIG = {
   legal: {
     seller: 'ФОП Войтишин Олександр Сергійович',
     ipn: '3163914074',           // РНОКПП (ІПН)
-    address: 'м. Київ, вул. Тростянецька, 6г',   // ← за потреби замініть на адресу реєстрації ФОП з індексом
-    city: 'Київ',
+    address: '23150, Вінницька обл., Жмеринський р-н, с. Малі Коростівці, вул. Олега Лавренчука, буд. 29',   // юридична адреса
+    postal: 'м. Київ, вул. Тростянецька, 6г',   // поштова адреса
+    esv: '0205031636/02055',                 // реєстраційний номер платника ЄСВ
+    city: 'с. Малі Коростівці, Вінницька обл.',
     phone: '',                   // ← телефон у документах (порожній — рядок приховано)
     email: '',                   // ← email у документах (порожній — рядок приховано)
     iban: 'UA253052990000026008016226806',
@@ -1652,7 +1662,7 @@ const FAQ = [
   ['Чи підходить ця ковдра алергікам та дітям?',
    '<p>Так. Чохол виготовлений із гіпоалергенної мікрофібри, яка не накопичує пил і не викликає подразнень навіть на чутливій шкірі. У поєднанні з очищеним шерстепоном ковдра повністю безпечна для щоденного сну дорослих і дітей.</p>'],
   ['Які розміри доступні до замовлення?',
-   '<p>Ми виготовляємо ковдри у найпопулярніших стандартних розмірах:</p><ul><li>Полуторна: 140×205 см (або 150×210 см)</li><li>Двоспальна: 175×205 см (або 180×210 см)</li><li>Євро: 200×220 см</li></ul><p>За потреби ми також можемо проконсультувати та підібрати розмір під вашу постільну білизну.</p>'],
+   '<p>Ми виготовляємо ковдри у двох розмірах:</p><ul><li>Півтораспальна: 155×210 см — 2 199 ₴</li><li>Сімейна євро: 200×220 см — 2 499 ₴</li></ul><p>За потреби ми також можемо проконсультувати та підібрати розмір під вашу постільну білизну.</p>'],
   ['Як швидко відбувається відправка замовлення?',
    '<p>Усі популярні розміри та кольори вже є в наявності на нашому складі. Ми перевіряємо кожен виріб перед пакуванням і відправляємо замовлення по Україні Новою Поштою або Укрпоштою в день замовлення (якщо воно оформлене до 15:00) або наступного робочого дня.</p>'],
   ['Які є способи оплати? Чи можна оплатити при отриманні?',
@@ -1695,19 +1705,19 @@ const FAQ = [
   }
 
   /* ---------- static content from CONFIG ---------- */
-  $('[data-hero-price]').textContent = money(CONFIG.price);
+  $('[data-hero-price]').textContent = 'від ' + money(Math.min(...CONFIG.sizes.map(z => z.price)));
   $('[data-hero-ship]').hidden = !promoOn();
   { const fs = $('[data-fact-size]'); if (fs) fs.textContent = CONFIG.size || 'скоро'; }
   $('[data-spec]').innerHTML = CONFIG.spec.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd class="${v ? '' : 'tbc'}">${v ? esc(v) : 'уточнюється'}</dd></div>`).join('');
   $('[data-care-chips]').innerHTML = CONFIG.care.map(t => `<li>${esc(t)}</li>`).join('');
-  $('[data-colors-lead]').textContent = `Кожна ковдра однакової якості й шиється у трьох розмірах. Оберіть колір і розмір просто в картці.`;
+  $('[data-colors-lead]').textContent = `Кожна ковдра однакової якості й шиється у двох розмірах. Оберіть колір і розмір.`;
   mediaSlot($('[data-hero-media]'), CONFIG.hero, 'Ковдри Дюшес у чотирьох кольорах');
   mediaSlot($('[data-about-media]'), CONFIG.about, 'Ковдра Дюшес крупним планом');
   $('[data-year]').textContent = new Date().getFullYear();
   const ct = CONFIG.contacts;
   { const L = CONFIG.legal, ct0 = CONFIG.contacts;
     const val = { ...L };
-    const label = { seller: 'ПІБ ФОП / ТОВ', ipn: 'РНОКПП / ЄДРПОУ', address: 'адреса реєстрації', city: 'місто', iban: 'IBAN', bank: 'банк', phone: 'телефон', email: 'email' };
+    const label = { seller: 'ПІБ ФОП / ТОВ', ipn: 'РНОКПП / ЄДРПОУ', address: 'адреса реєстрації', postal: 'поштова адреса', esv: 'номер ЄСВ', city: 'місто', iban: 'IBAN', bank: 'банк', phone: 'телефон', email: 'email' };
     $$('[data-legal]').forEach(el => { const k = el.dataset.legal; if (val[k]) el.textContent = val[k]; else if (k === 'phone' || k === 'email') { const li = el.closest('li'); if (li) li.hidden = true; } else { el.textContent = `[${label[k] || k}]`; el.classList.add('legal__todo'); } }); }
   $('[data-contacts]').innerHTML = [
     `<li>Телефон: ${ct.phone && !/X/.test(ct.phone) ? `<a href="tel:${esc(ct.phone.replace(/[^+\d]/g, ''))}">${esc(ct.phone)}</a>` : '<span class="soon">незабаром</span>'}</li>`,
@@ -1986,7 +1996,7 @@ const FAQ = [
         <div class="sizes" role="radiogroup" aria-label="Розмір ковдри">
           ${CONFIG.sizes.map(z => `<button type="button" class="size" role="radio" aria-checked="${sel[k] === z.id}" data-size="${z.id}" data-color="${k}"><b>${esc(z.name)}</b><span>${esc(z.dims)} см</span></button>`).join('')}
         </div>
-        <p class="pd__hint">Залиште ваші точні розміри в коментарі під час оформлення замовлення або <button type="button" class="color__help" data-consult="${k}">попросіть нас допомогти з вибором</button>.</p>
+        <p class="pd__hint">Не впевнені з розміром? <button type="button" class="color__help" data-consult="${k}">Допоможемо підібрати</button></p>
         <p class="pd__price"><span class="pd__sum" data-price="${k}">${money((SIZE[sel[k]] || CONFIG.sizes[0]).price)}</span>${promoOn() ? '<small>Безкоштовна доставка до Нового року</small>' : ''}</p>
         <div class="pd__buy"><div class="buy" data-buy="${k}"></div><button type="button" class="btn" data-buynow="${k}">Оформити замовлення</button></div>
         <ul class="pd__benefits">${P.benefits.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
