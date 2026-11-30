@@ -87,7 +87,10 @@ const ORDER_START = 201; // з якого номера починати
 async function nextOrderNo(env) {
   if (!env.DB) return null;
   try {
-    await env.DB.prepare('CREATE TABLE IF NOT EXISTS counters (name TEXT PRIMARY KEY, n INTEGER NOT NULL)').run();
+    await env.DB.batch([
+      env.DB.prepare('CREATE TABLE IF NOT EXISTS counters (name TEXT PRIMARY KEY, n INTEGER NOT NULL)'),
+      env.DB.prepare('CREATE TABLE IF NOT EXISTS order_map (no TEXT PRIMARY KEY, sd INTEGER NOT NULL)')
+    ]);
     const row = await env.DB.prepare("INSERT INTO counters (name, n) VALUES ('orders', ?1) ON CONFLICT(name) DO UPDATE SET n = MAX(n + 1, ?1) RETURNING n").bind(ORDER_START).first();
     return row && row.n ? String(row.n) : null;
   } catch (e) { console.error('order counter', e); return null; }
@@ -95,6 +98,29 @@ async function nextOrderNo(env) {
 // Номер для банку: з префіксом, щоб не перетнутися з іншими сайтами на тому ж мерчанті; через крапку — id заявки в SalesDrive
 const payRef = (no, sdId) => `dushes-${no}` + (typeof sdId === 'number' ? `.${sdId}` : '');
 const parseRef = ref => { const [a, sdId] = String(ref || '').split('.'); return { oid: a.replace(/^dushes-/, ''), sdId }; };
+
+/* Онлайн-оплата: щоб клієнт не чекав, заявку в SalesDrive створюємо у фоні, а її id запам'ятовуємо в D1 —
+   з нього webhook банку потім допише в заявку «✅ Оплачено». Без D1 — як раніше, чекаємо SalesDrive. */
+async function saveOnlineOrder(env, ctx, no, fields, o, payKey, tgText) {
+  const job = async () => {
+    const id = await sdCreateOrder(env, fields, o, payKey);
+    await telegram(env, tgText);
+    if (typeof id === 'number' && env.DB) {
+      try { await env.DB.prepare('INSERT OR REPLACE INTO order_map (no, sd) VALUES (?1, ?2)').bind(String(no), id).run(); }
+      catch (e) { console.error('order_map', e); }
+    }
+    return id;
+  };
+  if (env.DB && ctx && ctx.waitUntil) { ctx.waitUntil(job().catch(e => console.error('bg order', e))); return { sdId: undefined, saved: true }; }
+  const id = await job();
+  return { sdId: id, saved: !!id };
+}
+async function sdIdFor(env, oid, sdId) {
+  if (/^\d+$/.test(String(sdId || ''))) return sdId;
+  if (!env.DB || !oid) return '';
+  try { const row = await env.DB.prepare('SELECT sd FROM order_map WHERE no = ?1').bind(String(oid)).first(); return row ? String(row.sd) : ''; }
+  catch (e) { console.error('order_map read', e); return ''; }
+}
 const clip = (v, n = 200) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').slice(0, n);
 const siteUrl = env => (env.SITE_URL || '').replace(/\/$/, '');
 
@@ -271,12 +297,10 @@ async function readOrder(request, env) {
   return { body, calc, o };
 }
 
-async function payMono(request, env, h) {
+async function payMono(request, env, h, ctx) {
   if (!env.MONO_TOKEN) return json(503, { ok: false, error: 'monopay ще не налаштовано' }, h);
   const { body, calc, o } = await readOrder(request, env);
-  const sdId = await sdCreateOrder(env, sdOrderFields(body.orderId, calc, o, 'Картка онлайн (monopay)', 'очікує оплати'), o, 'monopay');
-  const tg = await telegram(env, orderMessage(body.orderId, calc, o, 'monopay'));
-  const saved = !!sdId || tg;
+  const { sdId, saved } = await saveOnlineOrder(env, ctx, body.orderId, sdOrderFields(body.orderId, calc, o, 'Картка онлайн (monopay)', 'очікує оплати'), o, 'monopay', orderMessage(body.orderId, calc, o, 'monopay'));
   const self = new URL(request.url).origin;
   const payload = {
     amount: calc.total * 100, ccy: 980,
@@ -302,12 +326,10 @@ async function orderCod(request, env, h) {
   return (sdId || tg) ? json(200, { ok: true, orderId: body.orderId, amount: calc.total }, h) : json(502, { ok: false, error: 'Не вдалося зберегти замовлення' }, h);
 }
 
-async function payLiqpay(request, env, h) {
+async function payLiqpay(request, env, h, ctx) {
   if (!env.LIQPAY_PUBLIC_KEY || !env.LIQPAY_PRIVATE_KEY) return json(503, { ok: false, error: 'LiqPay ще не налаштовано' }, h);
   const { body, calc, o } = await readOrder(request, env);
-  const sdId = await sdCreateOrder(env, sdOrderFields(body.orderId, calc, o, 'Картка онлайн (LiqPay)', 'очікує оплати'), o, 'liqpay');
-  const tg = await telegram(env, orderMessage(body.orderId, calc, o, 'LiqPay'));
-  const saved = !!sdId || tg;
+  const { sdId, saved } = await saveOnlineOrder(env, ctx, body.orderId, sdOrderFields(body.orderId, calc, o, 'Картка онлайн (LiqPay)', 'очікує оплати'), o, 'liqpay', orderMessage(body.orderId, calc, o, 'LiqPay'));
   const self = new URL(request.url).origin;
   const params = {
     version: 3, public_key: env.LIQPAY_PUBLIC_KEY, action: 'pay',
@@ -329,7 +351,7 @@ async function liqpayCallback(request, env) {
   if (!data || !safeEqual(await liqpaySign(data, env.LIQPAY_PRIVATE_KEY), signature)) { console.warn('LiqPay: bad signature'); return json(403, { ok: false }); }
   let p; try { p = JSON.parse(b64ToUtf8(data)); } catch (e) { return json(400, { ok: false }); }
   console.log('LiqPay', p.order_id, p.status, p.amount);
-  const { oid, sdId } = parseRef(p.order_id);
+  const ref = parseRef(p.order_id), oid = ref.oid, sdId = await sdIdFor(env, ref.oid, ref.sdId);
   if (p.status === 'success' || p.status === 'sandbox') {
     const msg = `✅ Оплачено LiqPay: ${p.amount} ${p.currency}${p.status === 'sandbox' ? ' (тестовий платіж)' : ''}`;
     await sdNote(env, sdId, msg);
@@ -351,7 +373,7 @@ async function monoWebhook(request, env) {
   if (!ok) { console.warn('mono: bad signature'); return json(403, { ok: false }); }
   let p; try { p = JSON.parse(body); } catch (e) { return json(400, { ok: false }); }
   console.log('mono', p.reference, p.status, p.amount, p.modifiedDate);
-  const { oid, sdId } = parseRef(p.reference);
+  const ref = parseRef(p.reference), oid = ref.oid, sdId = await sdIdFor(env, ref.oid, ref.sdId);
   if (p.status === 'success') {
     const msg = `✅ Оплачено monopay: ${(p.finalAmount || p.amount) / 100} ₴`;
     await sdNote(env, sdId, msg);
@@ -450,7 +472,7 @@ async function novaPoshta(request, env, h) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const h = cors(env, request);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
     const { pathname } = new URL(request.url);
@@ -458,8 +480,8 @@ export default {
     if (request.method !== 'POST') return json(405, { ok: false }, h);
     try {
       switch (pathname) {
-        case '/pay-mono': return await payMono(request, env, h);
-        case '/pay-liqpay': return await payLiqpay(request, env, h);
+        case '/pay-mono': return await payMono(request, env, h, ctx);
+        case '/pay-liqpay': return await payLiqpay(request, env, h, ctx);
         case '/order-cod': return await orderCod(request, env, h);
         case '/np': return await novaPoshta(request, env, h);
         case '/up': return await ukrposhta(request, env, h);

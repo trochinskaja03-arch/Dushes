@@ -2514,6 +2514,9 @@ const FAQ = [
   });
 
   $$('input[name="payment"]').forEach(r => r.addEventListener('change', render));
+  $$('input[name="cardvia"]').forEach(r => r.addEventListener('change', () => { $('[data-submit]').disabled = false; render(); }));
+  // Повернулися зі сторінки банку кнопкою «Назад»: браузер відновлює сторінку з кешу з «Готуємо оплату…» — розморожуємо кнопку
+  window.addEventListener('pageshow', e => { if (e.persisted) { $('[data-submit]').disabled = false; render(); } });
 
   /* ---------- return from bank ---------- */
   const qs = new URLSearchParams(location.search);
