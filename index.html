@@ -487,6 +487,16 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .paylist{display:grid;gap:8px}
 .payopt,.field .payopt{position:relative;display:flex;margin:0;font-weight:400;align-items:center;gap:14px;padding:14px 16px;border:2px solid var(--line);border-radius:16px;background:#fff;cursor:pointer;transition:border-color .2s var(--ease),background .2s var(--ease)}
 .payopt:hover{border-color:#D8CFC7}
+.paysub{margin:-4px 0 2px 20px;padding:12px 14px;border-left:2px solid var(--orange);border-radius:0 12px 12px 0;background:#FFF9F5}
+.paysub[hidden]{display:none}
+.paysub__title{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--muted)}
+.paysub__row{display:flex;gap:8px;flex-wrap:wrap}
+.paysub__opt,.field .paysub__opt{position:relative;margin:0;cursor:pointer}
+.paysub__opt input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0;border:0}
+.paysub__opt span{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border:2px solid var(--line);border-radius:999px;background:#fff;font-size:14px;font-weight:800;color:var(--ink);transition:border-color .2s var(--ease),background .2s var(--ease)}
+.paysub__opt:hover span{border-color:#D8CFC7}
+.paysub__opt input:checked + span{border-color:var(--orange);background:#FFF1E8}
+.paysub__opt input:focus-visible + span{outline:3px solid var(--orange);outline-offset:2px}
 .payopt input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0;border:0}
 .payopt__dot{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #B9C4C6;background:#fff;display:grid;place-items:center;transition:border-color .2s var(--ease)}
 .payopt__dot::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--orange);transform:scale(0);transition:transform .2s var(--ease)}
@@ -1054,9 +1064,16 @@ main > section > .wrap, .footer > .wrap{position:relative;z-index:1}
           <fieldset class="field">
             <legend>Спосіб оплати <i>*</i></legend>
             <div class="paylist">
-              <label class="payopt"><input type="radio" id="p-mono" name="payment" value="monopay" checked>
+              <label class="payopt"><input type="radio" id="p-card" name="payment" value="card" checked>
                 <span class="payopt__dot" aria-hidden="true"></span>
                 <span class="payopt__txt"><b>Оплата карткою онлайн</b><small>Visa, Mastercard, Apple Pay, Google Pay</small></span></label>
+              <div class="paysub" data-paysub role="radiogroup" aria-label="Через який сервіс оплатити карткою">
+                <p class="paysub__title">Оберіть, через що оплатити:</p>
+                <div class="paysub__row">
+                  <label class="paysub__opt"><input type="radio" name="cardvia" value="monopay" checked><span>monopay</span></label>
+                  <label class="paysub__opt"><input type="radio" name="cardvia" value="liqpay"><span>LiqPay</span></label>
+                </div>
+              </div>
               <label class="payopt"><input type="radio" id="p-cod" name="payment" value="cod">
                 <span class="payopt__dot" aria-hidden="true"></span>
                 <span class="payopt__txt"><b>Післяплата</b><small>Оплата при отриманні у відділенні. Перевізник бере комісію за грошовий переказ за своїми тарифами</small></span></label>
@@ -2134,7 +2151,9 @@ const FAQ = [
     if (CONFIG.freeShipFrom && t.qty && !t.free) { fs.hidden = false; fs.textContent = `Додайте ще на ${money(CONFIG.freeShipFrom - t.total)}, і доставка буде безкоштовною.`; }
     else if (t.free && t.qty) { fs.hidden = false; fs.textContent = promoOn() ? 'Доставку оплачуємо ми: акція на честь запуску діє до 31 грудня.' : 'Доставку оплачуємо ми.'; }
     else fs.hidden = true;
-    const pf = document.getElementById('order-form'), cod = !!(pf && pf.payment && pf.payment.value === 'cod'), lbl = cod ? 'Оформити замовлення' : 'Перейти до оплати';
+    const pf = document.getElementById('order-form'), cod = !!(pf && pf.payment && pf.payment.value === 'cod');
+    { const sub = $('[data-paysub]'); if (sub) sub.hidden = cod; }
+    const lbl = cod ? 'Оформити замовлення' : 'Перейти до оплати';
     $('[data-submit-label]').textContent = t.qty ? `${lbl} · ${money(t.total)}` : lbl;
     const pn = $('[data-pay-note]'); if (pn) { pn.textContent = cod ? 'Оплатите при отриманні посилки. Ми зателефонуємо, щоб підтвердити замовлення.' : ''; $('[data-pay-line]').hidden = !cod; }
   }
@@ -2442,7 +2461,7 @@ const FAQ = [
       branch: delivery().startsWith('np-') && delivery() !== 'np-courier' ? form.branch.value.trim() : (delivery() === 'ukrposhta' && upOffice ? upOffice.address : ''),
       address: delivery() === 'np-courier' ? [form.street.value.trim(), 'буд. ' + form.house.value.trim(), form.flat.value.trim() && 'кв. ' + form.flat.value.trim(), form.floor.value.trim() && 'поверх ' + form.floor.value.trim()].filter(Boolean).join(', ') : '',
       zip: delivery() === 'ukrposhta' ? form.zip.value.trim() : '',
-      payment: form.payment.value === 'cod' ? 'Післяплата (оплата при отриманні)' : 'Картка онлайн (monopay)', comment: form.comment.value.trim(),
+      payment: form.payment.value === 'cod' ? 'Післяплата (оплата при отриманні)' : form.cardvia.value === 'liqpay' ? 'Картка онлайн (LiqPay)' : 'Картка онлайн (monopay)', comment: form.comment.value.trim(),
       // для SalesDrive: тип доставки й довідники Нової Пошти, щоб картка заявки заповнювалась сама
       dtype: delivery(),
       npCityRef: delivery().startsWith('np-') && city && !String(city.ref).startsWith('demo-') ? (city.cityRef || '') : '',
@@ -2472,7 +2491,7 @@ const FAQ = [
 
     // Worker надсилає замовлення в Telegram, рахує суму й створює платіж; браузер переходить на сторінку банку
     let saved = false, finalId = orderId;
-    const endpoint = CONFIG.apiBase + (form.payment.value === 'liqpay' ? '/pay-liqpay' : '/pay-mono');
+    const endpoint = CONFIG.apiBase + (form.cardvia.value === 'liqpay' ? '/pay-liqpay' : '/pay-mono');
     try {
       const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ orderId, items, order }) });
