@@ -27,7 +27,7 @@
  *   NP_API_KEY          ключ API Нової Пошти                               (секрет)
  *   UP_TOKEN            Bearer-токен Укрпошти (адресний класифікатор)      (секрет; без нього індекс вписують вручну)
  *
- * Прив'язка (Settings → Bindings): D1-база з назвою змінної DB — лічильник номерів замовлень 1, 2, 3…
+ * Прив'язка (Settings → Bindings): D1-база з назвою змінної DB — лічильник номерів замовлень 201, 202, 203…
  * Без неї номери будуть як раніше (DS-…), замовлення не губляться.
  */
 
@@ -82,12 +82,13 @@ function calcOrder(items, env) {
 }
 const validOrderId = id => typeof id === 'string' && /^DS-[A-Z0-9]{4,12}$/.test(id);
 
-/* Порядковий номер замовлення: 1, 2, 3… — атомарний лічильник у D1 (прив'язка DB) */
+/* Порядковий номер замовлення: 201, 202, 203… — атомарний лічильник у D1 (прив'язка DB) */
+const ORDER_START = 201; // з якого номера починати
 async function nextOrderNo(env) {
   if (!env.DB) return null;
   try {
     await env.DB.prepare('CREATE TABLE IF NOT EXISTS counters (name TEXT PRIMARY KEY, n INTEGER NOT NULL)').run();
-    const row = await env.DB.prepare("INSERT INTO counters (name, n) VALUES ('orders', 1) ON CONFLICT(name) DO UPDATE SET n = n + 1 RETURNING n").first();
+    const row = await env.DB.prepare("INSERT INTO counters (name, n) VALUES ('orders', ?1) ON CONFLICT(name) DO UPDATE SET n = MAX(n + 1, ?1) RETURNING n").bind(ORDER_START).first();
     return row && row.n ? String(row.n) : null;
   } catch (e) { console.error('order counter', e); return null; }
 }
