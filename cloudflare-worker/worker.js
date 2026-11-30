@@ -26,6 +26,9 @@
  *   LIQPAY_SANDBOX      1 — тестовий режим LiqPay (видалити перед запуском)
  *   NP_API_KEY          ключ API Нової Пошти                               (секрет)
  *   UP_TOKEN            Bearer-токен Укрпошти (адресний класифікатор)      (секрет; без нього індекс вписують вручну)
+ *
+ * Прив'язка (Settings → Bindings): D1-база з назвою змінної DB — лічильник номерів замовлень 1, 2, 3…
+ * Без неї номери будуть як раніше (DS-…), замовлення не губляться.
  */
 
 /* ---------- Ціна й знижки: тримайте однаковими з CONFIG в index.html ---------- */
@@ -78,6 +81,19 @@ function calcOrder(items, env) {
   return { lines, qty, sum, discount, total: sum - discount, description: lines.map(l => `${l.name} × ${l.qty}`).join('; ') };
 }
 const validOrderId = id => typeof id === 'string' && /^DS-[A-Z0-9]{4,12}$/.test(id);
+
+/* Порядковий номер замовлення: 1, 2, 3… — атомарний лічильник у D1 (прив'язка DB) */
+async function nextOrderNo(env) {
+  if (!env.DB) return null;
+  try {
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS counters (name TEXT PRIMARY KEY, n INTEGER NOT NULL)').run();
+    const row = await env.DB.prepare("INSERT INTO counters (name, n) VALUES ('orders', 1) ON CONFLICT(name) DO UPDATE SET n = n + 1 RETURNING n").first();
+    return row && row.n ? String(row.n) : null;
+  } catch (e) { console.error('order counter', e); return null; }
+}
+// Номер для банку: з префіксом, щоб не перетнутися з іншими сайтами на тому ж мерчанті; через крапку — id заявки в SalesDrive
+const payRef = (no, sdId) => `dushes-${no}` + (typeof sdId === 'number' ? `.${sdId}` : '');
+const parseRef = ref => { const [a, sdId] = String(ref || '').split('.'); return { oid: a.replace(/^dushes-/, ''), sdId }; };
 const clip = (v, n = 200) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').slice(0, n);
 const siteUrl = env => (env.SITE_URL || '').replace(/\/$/, '');
 
@@ -175,14 +191,8 @@ async function sdNote(env, sdId, note) {
 }
 function sdOrderFields(orderId, calc, o, payment, note) {
   const addr = [clip(o.city, 80), o.branch ? clip(o.branch, 160) : '', o.address ? clip(o.address, 160) : '', o.zip ? 'індекс ' + clip(o.zip, 5) : ''].filter(Boolean).join(', ');
-  const comment = [
-    `Замовлення з сайту ${orderId}`,
-    `Оплата: ${payment}${note ? ' — ' + note : ''}`,
-    `Доставка: ${clip(o.delivery, 60)}${Date.now() < Date.parse(PROMO_UNTIL) ? ' (безкоштовна, акція до 31.12)' : ''}`,
-    addr ? `Адреса: ${addr}` : '',
-    `Сума: ${calc.total} ₴${calc.discount ? ` (знижка ${calc.discount} ₴)` : ''}`,
-    o.comment ? `Коментар клієнта: ${clip(o.comment, 400)}` : ''
-  ].filter(Boolean).join('\n');
+  // У коментар — лише те, що написав клієнт; доставка, оплата й номер замовлення (externalId) йдуть в окремі поля
+  const comment = clip(o.comment, 400);
   return {
     fName: clip(o.name, 80), phone: clip(o.phone, 30), email: clip(o.email, 80),
     externalId: orderId, shipping_address: addr, comment,
@@ -192,7 +202,7 @@ function sdOrderFields(orderId, calc, o, payment, note) {
 
 function orderMessage(orderId, calc, o, payment) {
   const lines = [
-    `🛒 Нове замовлення ${orderId}`,
+    `🛒 Нове замовлення №${orderId}`,
     `Оплата: ${payment} · очікує оплати`,
     '',
     ...calc.lines.map(l => `• ${l.short} × ${l.qty}`),
@@ -251,10 +261,12 @@ async function monoVerify(env, body, sigB64) {
 /* ---------- routes ---------- */
 async function readOrder(request, env) {
   let body; try { body = await request.json(); } catch (e) { throw Object.assign(new Error('Bad JSON'), { status: 400 }); }
-  if (!validOrderId(body.orderId)) throw Object.assign(new Error('Невірний номер замовлення'), { status: 400 });
   const calc = calcOrder(body.items, env);
   const o = body.order || {};
   if (!o.name || !o.phone) throw Object.assign(new Error('Немає контактів'), { status: 400 });
+  const no = await nextOrderNo(env);
+  if (no) body.orderId = no;
+  else if (!validOrderId(body.orderId)) throw Object.assign(new Error('Невірний номер замовлення'), { status: 400 });
   return { body, calc, o };
 }
 
@@ -267,7 +279,7 @@ async function payMono(request, env, h) {
   const self = new URL(request.url).origin;
   const payload = {
     amount: calc.total * 100, ccy: 980,
-    merchantPaymInfo: { reference: typeof sdId === 'number' ? `${body.orderId}.${sdId}` : body.orderId, destination: `Замовлення ${body.orderId}: ${calc.description}`.slice(0, 280) },
+    merchantPaymInfo: { reference: payRef(body.orderId, sdId), destination: `Замовлення №${body.orderId}: ${calc.description}`.slice(0, 280) },
     redirectUrl: `${siteUrl(env)}/?order=${encodeURIComponent(body.orderId)}`,
     webHookUrl: `${self}/mono-webhook`,
     validity: 3600
@@ -277,8 +289,8 @@ async function payMono(request, env, h) {
     method: 'POST', headers: { 'X-Token': env.MONO_TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
   });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok || !j.pageUrl) { console.error('mono create', r.status, JSON.stringify(j)); return json(502, { ok: false, saved, error: 'monopay не прийняв рахунок' }, h); }
-  return json(200, { ok: true, saved, pageUrl: j.pageUrl, amount: calc.total }, h);
+  if (!r.ok || !j.pageUrl) { console.error('mono create', r.status, JSON.stringify(j)); return json(502, { ok: false, saved, orderId: body.orderId, error: 'monopay не прийняв рахунок' }, h); }
+  return json(200, { ok: true, saved, orderId: body.orderId, pageUrl: j.pageUrl, amount: calc.total }, h);
 }
 
 /* Післяплата: лише надсилаємо замовлення менеджеру в Telegram */
@@ -286,7 +298,7 @@ async function orderCod(request, env, h) {
   const { body, calc, o } = await readOrder(request, env);
   const sdId = await sdCreateOrder(env, sdOrderFields(body.orderId, calc, o, 'Післяплата', 'оплата при отриманні'), o, 'cod');
   const tg = await telegram(env, orderMessage(body.orderId, calc, o, 'Післяплата').replace('· очікує оплати', '· оплата при отриманні'));
-  return (sdId || tg) ? json(200, { ok: true, amount: calc.total }, h) : json(502, { ok: false, error: 'Не вдалося зберегти замовлення' }, h);
+  return (sdId || tg) ? json(200, { ok: true, orderId: body.orderId, amount: calc.total }, h) : json(502, { ok: false, error: 'Не вдалося зберегти замовлення' }, h);
 }
 
 async function payLiqpay(request, env, h) {
@@ -299,14 +311,14 @@ async function payLiqpay(request, env, h) {
   const params = {
     version: 3, public_key: env.LIQPAY_PUBLIC_KEY, action: 'pay',
     amount: calc.total, currency: 'UAH',
-    description: `Замовлення ${body.orderId}: ${calc.description}`.slice(0, 250),
-    order_id: typeof sdId === 'number' ? `${body.orderId}.${sdId}` : body.orderId, language: 'uk',
+    description: `Замовлення №${body.orderId}: ${calc.description}`.slice(0, 250),
+    order_id: payRef(body.orderId, sdId), language: 'uk',
     result_url: `${siteUrl(env)}/?order=${encodeURIComponent(body.orderId)}`,
     server_url: `${self}/liqpay-callback`
   };
   if (env.LIQPAY_SANDBOX === '1') params.sandbox = 1;
   const data = utf8ToB64(JSON.stringify(params));
-  return json(200, { ok: true, saved, data, signature: await liqpaySign(data, env.LIQPAY_PRIVATE_KEY), amount: calc.total }, h);
+  return json(200, { ok: true, saved, orderId: body.orderId, data, signature: await liqpaySign(data, env.LIQPAY_PRIVATE_KEY), amount: calc.total }, h);
 }
 
 async function liqpayCallback(request, env) {
@@ -316,15 +328,15 @@ async function liqpayCallback(request, env) {
   if (!data || !safeEqual(await liqpaySign(data, env.LIQPAY_PRIVATE_KEY), signature)) { console.warn('LiqPay: bad signature'); return json(403, { ok: false }); }
   let p; try { p = JSON.parse(b64ToUtf8(data)); } catch (e) { return json(400, { ok: false }); }
   console.log('LiqPay', p.order_id, p.status, p.amount);
-  const [oid, sdId] = String(p.order_id || '').split('.');
+  const { oid, sdId } = parseRef(p.order_id);
   if (p.status === 'success' || p.status === 'sandbox') {
     const msg = `✅ Оплачено LiqPay: ${p.amount} ${p.currency}${p.status === 'sandbox' ? ' (тестовий платіж)' : ''}`;
     await sdNote(env, sdId, msg);
-    await telegram(env, `${msg}\nЗамовлення: ${oid}`);
+    await telegram(env, `${msg}\nЗамовлення №${oid}`);
   } else if (['failure', 'error', 'reversed'].includes(p.status)) {
     const msg = `⚠️ LiqPay: ${p.status}${p.err_description ? ' — ' + p.err_description : ''}`;
     await sdNote(env, sdId, msg);
-    await telegram(env, `${msg}\nЗамовлення: ${oid}`);
+    await telegram(env, `${msg}\nЗамовлення №${oid}`);
   }
   return json(200, { ok: true });
 }
@@ -338,15 +350,15 @@ async function monoWebhook(request, env) {
   if (!ok) { console.warn('mono: bad signature'); return json(403, { ok: false }); }
   let p; try { p = JSON.parse(body); } catch (e) { return json(400, { ok: false }); }
   console.log('mono', p.reference, p.status, p.amount, p.modifiedDate);
-  const [oid, sdId] = String(p.reference || '').split('.');
+  const { oid, sdId } = parseRef(p.reference);
   if (p.status === 'success') {
     const msg = `✅ Оплачено monopay: ${(p.finalAmount || p.amount) / 100} ₴`;
     await sdNote(env, sdId, msg);
-    await telegram(env, `${msg}\nЗамовлення: ${oid}`);
+    await telegram(env, `${msg}\nЗамовлення №${oid}`);
   } else if (p.status === 'failure' || p.status === 'reversed') {
     const msg = `⚠️ monopay: ${p.status}${p.failureReason ? ' — ' + p.failureReason : ''}`;
     await sdNote(env, sdId, msg);
-    await telegram(env, `${msg}\nЗамовлення: ${oid}`);
+    await telegram(env, `${msg}\nЗамовлення №${oid}`);
   }
   return json(200, { ok: true });
 }

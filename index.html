@@ -1079,8 +1079,8 @@ main > section > .wrap, .footer > .wrap{position:relative;z-index:1}
 
         <div class="thanks" data-thanks hidden>
           <div class="thanks__mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg></div>
-          <h3 data-thanks-title>Дякуємо за замовлення</h3>
-          <p data-thanks-text>Ми перевіряємо оплату й зателефонуємо, щоб підтвердити доставку.</p>
+          <h3 data-thanks-title>Дякуємо за замовлення!</h3>
+          <p data-thanks-text>Ми вже з турботою пакуємо вашу ковдру. Щойно посилка вирушить, надішлемо номер для відстеження — і зовсім скоро у вас вдома стане ще затишніше.</p>
           <p class="thanks__id">Номер замовлення: <span data-order-id></span></p>
         </div>
       </div>
@@ -2462,7 +2462,7 @@ const FAQ = [
         const r = await fetch(CONFIG.apiBase + '/order-cod', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderId, items, order }) });
         const j = await r.json().catch(() => ({}));
         if (!r.ok || !j.ok) throw new Error(j.error || 'cod');
-        location.search = '?order=' + encodeURIComponent(orderId) + '&cod=1';
+        location.search = '?order=' + encodeURIComponent(j.orderId || orderId) + '&cod=1';
       } catch (err) {
         btn.disabled = false; render();
         fail('Не вдалося надіслати замовлення. Спробуйте ще раз або напишіть нам в Instagram.');
@@ -2471,13 +2471,13 @@ const FAQ = [
     }
 
     // Worker надсилає замовлення в Telegram, рахує суму й створює платіж; браузер переходить на сторінку банку
-    let saved = false;
+    let saved = false, finalId = orderId;
     const endpoint = CONFIG.apiBase + (form.payment.value === 'liqpay' ? '/pay-liqpay' : '/pay-mono');
     try {
       const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ orderId, items, order }) });
       const j = await r.json().catch(() => ({}));
-      saved = !!j.saved;
+      saved = !!j.saved; if (j.orderId) finalId = j.orderId;
       if (!r.ok || !j.ok) throw new Error(j.error || 'pay');
       if (j.pageUrl) { location.href = j.pageUrl; return; }
       if (j.data && j.signature) {
@@ -2489,7 +2489,7 @@ const FAQ = [
     } catch (err) {
       btn.disabled = false; render();
       fail(saved
-        ? `Не вдалося відкрити сторінку оплати. Замовлення ${orderId} ми отримали й зателефонуємо вам. Або спробуйте інший спосіб оплати.`
+        ? `Не вдалося відкрити сторінку оплати. Замовлення №${finalId} ми отримали й зателефонуємо вам. Або спробуйте інший спосіб оплати.`
         : 'Не вдалося відкрити сторінку оплати. Спробуйте ще раз, оберіть інший спосіб оплати або напишіть нам в Instagram.');
     }
   });
@@ -2501,7 +2501,7 @@ const FAQ = [
   if (qs.get('order')) {
     form.hidden = true; $('[data-thanks]').hidden = false;
     $('[data-order-id]').textContent = qs.get('order');
-    if (qs.get('cod')) $('[data-thanks-text]').textContent = 'Замовлення прийнято. Ми зателефонуємо, щоб підтвердити його, і відправимо посилку. Оплатите при отриманні.';
+    if (qs.get('cod')) $('[data-thanks-text]').textContent = 'Ми вже з турботою пакуємо вашу ковдру. Щойно посилка вирушить, надішлемо номер для відстеження. Оплатите зручно — при отриманні у відділенні.';
     else if (qs.get('preview')) $('[data-thanks-text]').textContent = 'Це прев’ю: тут клієнт повертається після оплати. Справжня оплата запрацює на GitHub Pages після налаштування Cloudflare Worker з ключами MonoPay і LiqPay.';
     cart = {}; save();
     history.replaceState(null, '', location.pathname + '#zamovlennia');
