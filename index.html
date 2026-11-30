@@ -2154,7 +2154,7 @@ const FAQ = [
     { const sub = $('[data-paysub]'); if (sub) sub.hidden = cod; }
     const lbl = cod ? 'Оформити замовлення' : 'Перейти до оплати';
     $('[data-submit-label]').textContent = t.qty ? `${lbl} · ${money(t.total)}` : lbl;
-    const pn = $('[data-pay-note]'); if (pn) { pn.textContent = cod ? 'Оплатите при отриманні посилки. Ми зателефонуємо, щоб підтвердити замовлення.' : ''; $('[data-pay-line]').hidden = !cod; }
+    const pn = $('[data-pay-note]'); if (pn) { pn.textContent = cod ? 'Ми зателефонуємо або напишемо вам, щоб підтвердити замовлення.' : ''; $('[data-pay-line]').hidden = !cod; }
   }
 
   document.addEventListener('click', e => {
