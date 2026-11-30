@@ -1035,7 +1035,6 @@ main > section > .wrap, .footer > .wrap{position:relative;z-index:1}
             <input id="f-branch" name="branch" type="text" autocomplete="off" placeholder="Номер або вулиця, напр. 12"
                    role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="branch-list">
             <ul class="suggest" id="branch-list" role="listbox" hidden></ul>
-            <p class="hint" data-np-hint hidden>Не знайшли в списку? Впишіть номер відділення вручну.</p>
           </div>
 
           <div data-address-field hidden>
@@ -1083,7 +1082,7 @@ main > section > .wrap, .footer > .wrap{position:relative;z-index:1}
 
           <div class="field">
             <label for="f-comment">Коментар</label>
-            <textarea id="f-comment" name="comment" rows="3" placeholder="Побажання, зручний час дзвінка"></textarea>
+            <textarea id="f-comment" name="comment" rows="3"></textarea>
           </div>
 
           <p class="formerror" data-form-error hidden></p>
@@ -2324,7 +2323,6 @@ const FAQ = [
   function manualMode() { // API недоступне — даємо вписати все вручну, замовлення не зупиняється
     npDown = true; closeList(cityList, fCity);
     fBranch.placeholder = 'Номер відділення, напр. 12'; fStreet.placeholder = 'Назва вулиці';
-    $('[data-np-hint]').hidden = false;
   }
   fCity.addEventListener('input', () => {
     city = null; branchOk = false; upOffice = null; upResult.hidden = true;
@@ -2351,7 +2349,6 @@ const FAQ = [
       const items = await npWarehouses(q), word = delivery() === 'np-locker' ? 'поштоматів' : 'відділень';
       const note = whTotal > items.length ? `Показано ${items.length} з ${whTotal} ${word} у цьому місті. Введіть номер або вулицю, щоб знайти потрібне.` : '';
       openList(branchList, fBranch, items, w => { fBranch.value = w.label; branchOk = true; npPick = { label: w.label, ref: w.ref || '' }; }, undefined, note);
-      $('[data-np-hint]').hidden = false;
     }
     catch (err) { manualMode(); }
   }, 250);
