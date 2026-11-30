@@ -2179,7 +2179,7 @@ const FAQ = [
   const fCity = $('#f-city'), fBranch = $('#f-branch'), fStreet = $('#f-street'), fZip = $('#f-zip');
   const cityList = $('#city-list'), branchList = $('#branch-list'), streetList = $('#street-list'), zipList = $('#zip-list');
   const upResult = $('[data-up-result]');
-  let city = null, branchOk = false, npDown = false, upDown = false, upOffice = null;
+  let city = null, branchOk = false, npDown = false, upDown = false, upOffice = null, npPick = null;
   const delivery = () => form.delivery.value;
   const isNP = () => delivery().startsWith('np');
 
@@ -2219,7 +2219,7 @@ const FAQ = [
   async function npCities(q) {
     const d = await npCall('searchSettlements', { CityName: q, Limit: '20', Page: '1' });
     if (!d) return DEMO.cities.filter(([n]) => n.toLowerCase().startsWith(q.toLowerCase())).map(([n, a], i) => ({ name: n, area: a, full: `${n}, ${a} обл.`, ref: 'demo-' + i, count: 30 }));
-    return ((d[0] && d[0].Addresses) || []).map(c => ({ name: c.MainDescription, area: c.Area, full: c.Present, ref: c.Ref, count: +c.Warehouses || 0 }));
+    return ((d[0] && d[0].Addresses) || []).map(c => ({ name: c.MainDescription, area: c.Area, full: c.Present, ref: c.Ref, cityRef: c.DeliveryCity || '', count: +c.Warehouses || 0 }));
   }
   /* відділення / поштомати: шукаємо по всій базі НП за номером чи вулицею, показуємо найближчі збіги */
   const T_BRANCH = ['841339c7-591a-42e2-8233-7a0a00f0ed6f', '9a68df70-0267-42a8-bb5c-37f427e36ee4'], T_LOCKER = ['f9316480-5f2d-425d-bc2c-ac7cd29decf0'];
@@ -2232,7 +2232,7 @@ const FAQ = [
     whTotal = res.reduce((a, r) => a + r.total, 0);
     const all = [].concat(...res.map(r => r.data));
     all.sort((a, b) => (num ? (b.Number === num) - (a.Number === num) : 0) || (+a.Number || 0) - (+b.Number || 0));
-    return all.slice(0, 100).map(w => ({ label: w.Description }));
+    return all.slice(0, 100).map(w => ({ label: w.Description, ref: w.Ref || '' }));
   }
   async function fetchWh(type, q) {
     const props = { SettlementRef: city.ref, TypeOfWarehouseRef: type, Limit: '100', Page: '1' };
@@ -2331,7 +2331,7 @@ const FAQ = [
     try {
       const items = await npWarehouses(q), word = delivery() === 'np-locker' ? 'поштоматів' : 'відділень';
       const note = whTotal > items.length ? `Показано ${items.length} з ${whTotal} ${word} у цьому місті. Введіть номер або вулицю, щоб знайти потрібне.` : '';
-      openList(branchList, fBranch, items, w => { fBranch.value = w.label; branchOk = true; }, undefined, note);
+      openList(branchList, fBranch, items, w => { fBranch.value = w.label; branchOk = true; npPick = { label: w.label, ref: w.ref || '' }; }, undefined, note);
       $('[data-np-hint]').hidden = false;
     }
     catch (err) { manualMode(); }
@@ -2442,7 +2442,12 @@ const FAQ = [
       branch: delivery().startsWith('np-') && delivery() !== 'np-courier' ? form.branch.value.trim() : (delivery() === 'ukrposhta' && upOffice ? upOffice.address : ''),
       address: delivery() === 'np-courier' ? [form.street.value.trim(), 'буд. ' + form.house.value.trim(), form.flat.value.trim() && 'кв. ' + form.flat.value.trim(), form.floor.value.trim() && 'поверх ' + form.floor.value.trim()].filter(Boolean).join(', ') : '',
       zip: delivery() === 'ukrposhta' ? form.zip.value.trim() : '',
-      payment: form.payment.value === 'cod' ? 'Післяплата (оплата при отриманні)' : 'Картка онлайн (monopay)', comment: form.comment.value.trim()
+      payment: form.payment.value === 'cod' ? 'Післяплата (оплата при отриманні)' : 'Картка онлайн (monopay)', comment: form.comment.value.trim(),
+      // для SalesDrive: тип доставки й довідники Нової Пошти, щоб картка заявки заповнювалась сама
+      dtype: delivery(),
+      npCityRef: delivery().startsWith('np-') && city && !String(city.ref).startsWith('demo-') ? (city.cityRef || '') : '',
+      npWhRef: (delivery() === 'np-branch' || delivery() === 'np-locker') && npPick && npPick.label === form.branch.value.trim() ? npPick.ref : '',
+      street: delivery() === 'np-courier' ? form.street.value.trim() : '', house: delivery() === 'np-courier' ? form.house.value.trim() : '', flat: delivery() === 'np-courier' ? form.flat.value.trim() : ''
     };
 
     // Прев'ю в Claude: без сервера показуємо, як виглядатиме завершення замовлення

@@ -2,19 +2,24 @@
  * Дюшес · сервер оплати для сайту на GitHub Pages (Cloudflare Worker).
  *
  * Що робить:
- *   POST /pay-mono        — надсилає замовлення в Telegram і створює рахунок monopay
- *   POST /pay-liqpay      — надсилає замовлення в Telegram і готує платіж LiqPay
- *   POST /order-cod       — замовлення з післяплатою → Telegram
+ *   POST /pay-mono        — записує замовлення в SalesDrive і створює рахунок monopay
+ *   POST /pay-liqpay      — записує замовлення в SalesDrive і готує платіж LiqPay
+ *   POST /order-cod       — замовлення з післяплатою → SalesDrive
  *   POST /mono-webhook    — monobank повідомляє статус оплати (підпис перевіряється)
  *   POST /liqpay-callback — LiqPay повідомляє статус оплати (підпис перевіряється)
  *   POST /np              — підказки міст, відділень, поштоматів і вулиць Нової Пошти
  *   POST /up              — відділення Укрпошти за містом або за індексом
- *   POST /lead            — «Допоможіть мені обрати» з блоку акції та консультації щодо розміру → Telegram
+ *   POST /lead            — «Допоможіть мені обрати», консультація щодо розміру, «Співпраця» → SalesDrive
+ *
+ * Куди йдуть замовлення: SalesDrive (основне). Telegram — необов'язково, якщо задати змінні бота.
  *
  * Змінні (Cloudflare → Workers → ваш worker → Settings → Variables and Secrets):
- *   SITE_URL            адреса сайту, напр. https://imya.github.io/dushes   (обов'язково)
- *   TELEGRAM_BOT_TOKEN  токен бота від @BotFather                         (обов'язково — сюди приходять замовлення)
- *   TELEGRAM_CHAT_ID    ваш chat id                                        (обов'язково)
+ *   SITE_URL            адреса сайту: https://dushes.com.ua                (обов'язково)
+ *   SALESDRIVE_DOMAIN   піддомен SalesDrive, напр. dushes (з dushes.salesdrive.me) (обов'язково)
+ *   SALESDRIVE_API_KEY  API-ключ SalesDrive                                (секрет, обов'язково)
+ *   SALESDRIVE_FORM_KEY ключ форми SalesDrive — лише якщо SalesDrive його вимагає (секрет, необов'язково)
+ *   TELEGRAM_BOT_TOKEN  токен бота від @BotFather                         (необов'язково — дублювати в Telegram)
+ *   TELEGRAM_CHAT_ID    ваш chat id                                        (необов'язково)
  *   MONO_TOKEN          токен еквайрингу monobank                          (секрет)
  *   LIQPAY_PUBLIC_KEY   публічний ключ LiqPay
  *   LIQPAY_PRIVATE_KEY  приватний ключ LiqPay                              (секрет)
@@ -64,7 +69,7 @@ function calcOrder(items, env) {
     const size = SIZES[it && it.size];
     const qty = Math.floor(Number(it && it.qty));
     if (!name || !size || !(qty >= 1 && qty <= 100)) throw new Error('Невірний товар у кошику');
-    lines.push({ name: `Ковдра Дюшес «${name}», ${size.name.toLowerCase()} ${size.dims}`, short: `«${name}», ${size.name} ${size.dims}`, qty, price: size.price });
+    lines.push({ id: `dushes-${it.id}-${it.size}`, name: `Ковдра Дюшес «${name}», ${size.name.toLowerCase()} ${size.dims}`, short: `«${name}», ${size.name} ${size.dims}`, qty, price: size.price });
   }
   const qty = lines.reduce((a, l) => a + l.qty, 0);
   const sum = lines.reduce((a, l) => a + l.qty * l.price, 0);
@@ -85,6 +90,104 @@ async function telegram(env, text) {
     });
     return r.ok;
   } catch (e) { console.error('telegram', e); return false; }
+}
+
+/* ---------- SalesDrive ---------- */
+const sdOn = env => !!(env.SALESDRIVE_DOMAIN && (env.SALESDRIVE_API_KEY || env.SALESDRIVE_FORM_KEY));
+function sdBase(env) {
+  const d = String(env.SALESDRIVE_DOMAIN || '').trim().replace(/^https?:\/\//, '').replace(/\.salesdrive\.me.*$/, '').replace(/\/.*$/, '');
+  return `https://${d}.salesdrive.me`;
+}
+async function sdPost(env, path, body) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (env.SALESDRIVE_API_KEY) headers['X-Api-Key'] = env.SALESDRIVE_API_KEY;
+  const r = await fetch(sdBase(env) + path, { method: 'POST', headers, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error || j.success === false) { console.error('salesdrive', path, r.status, JSON.stringify(j).slice(0, 500)); return null; }
+  return j;
+}
+/* Створює заявку в SalesDrive. Повертає її id (число) або true, якщо id не повернувся; null — помилка. */
+async function sdCreate(env, fields) {
+  if (!sdOn(env)) { console.log('[salesdrive off]', JSON.stringify(fields).slice(0, 500)); return null; }
+  try {
+    const body = { getResultData: 1, sajt: 'dushes.com.ua', ...fields };
+    if (env.SALESDRIVE_FORM_KEY) body.form = env.SALESDRIVE_FORM_KEY;
+    const j = await sdPost(env, '/handler/', body);
+    if (!j) return null;
+    return (j.data && j.data.orderId) || true;
+  } catch (e) { console.error('salesdrive create', e); return null; }
+}
+/* Способи оплати й доставки з бази SalesDrive — підбираємо за назвою, щоб поля в заявці заповнювались самі */
+let sdMeta = null, sdMetaAt = 0;
+async function sdGet(env, path) {
+  const r = await fetch(sdBase(env) + path, { headers: { 'X-Api-Key': env.SALESDRIVE_API_KEY } });
+  const j = await r.json().catch(() => ({}));
+  return Array.isArray(j.data) ? j.data : [];
+}
+async function sdMethods(env) {
+  if (!env.SALESDRIVE_API_KEY) return { pay: [], ship: [] };
+  if (sdMeta && Date.now() - sdMetaAt < 10 * 60 * 1000) return sdMeta;
+  try {
+    const [pay, ship] = await Promise.all([sdGet(env, '/api/payment-methods/'), sdGet(env, '/api/delivery-methods/')]);
+    sdMeta = { pay, ship }; sdMetaAt = Date.now();
+  } catch (e) { console.error('salesdrive methods', e); sdMeta = { pay: [], ship: [] }; sdMetaAt = Date.now(); }
+  return sdMeta;
+}
+function sdPick(list, words) {
+  const norm = v => String(v || '').toLowerCase().replace(/[’'`\s-]/g, '');
+  for (const w of words) {
+    const m = list.find(x => norm(x.name).includes(w) || norm(x.parameter).includes(w));
+    if (m) return m.parameter || String(m.id);
+  }
+  return '';
+}
+const PAY_WORDS = { cod: ['післяплат', 'накладен', 'наложен', 'nalozh', 'cod', 'приотриман'], monopay: ['monopay', 'mono', 'моно'], liqpay: ['liqpay', 'лікпей', 'ликпей'] };
+const SHIP_WORDS = { np: ['новапошт', 'новапочт', 'novaposhta', 'novapost', 'nova'], ukrposhta: ['укрпошт', 'укрпочт', 'ukrposhta', 'ukrpost'] };
+const isRef = v => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || ''));
+async function sdCreateOrder(env, fields, o, payKey) {
+  const extra = {};
+  try {
+    const { pay, ship } = await sdMethods(env);
+    const dt = String(o.dtype || '');
+    const pm = sdPick(pay, PAY_WORDS[payKey] || []);
+    const sm = sdPick(ship, dt.startsWith('np-') ? SHIP_WORDS.np : dt === 'ukrposhta' ? SHIP_WORDS.ukrposhta : []);
+    if (pm) extra.payment_method = pm;
+    if (sm) extra.shipping_method = sm;
+    if (dt.startsWith('np-')) {
+      const np = { ServiceType: dt === 'np-courier' ? 'WarehouseDoors' : 'WarehouseWarehouse' };
+      if (isRef(o.npCityRef)) np.city = o.npCityRef;
+      if (dt !== 'np-courier' && isRef(o.npWhRef)) np.WarehouseNumber = o.npWhRef;
+      if (dt === 'np-courier') { np.Street = clip(o.street, 100); np.BuildingNumber = clip(o.house, 20); if (o.flat) np.Flat = clip(o.flat, 20); }
+      if (np.city || np.WarehouseNumber) extra.novaposhta = np;
+    }
+  } catch (e) { console.error('salesdrive extra', e); }
+  if (Object.keys(extra).length) {
+    const id = await sdCreate(env, { ...fields, ...extra });
+    if (id) return id;
+    console.warn('salesdrive: retry without methods/NP fields');
+  }
+  return sdCreate(env, fields);
+}
+async function sdNote(env, sdId, note) {
+  if (!sdOn(env) || !/^\d+$/.test(String(sdId || ''))) return false;
+  try { return !!(await sdPost(env, '/api/order/note/', { orderId: Number(sdId), note })); }
+  catch (e) { console.error('salesdrive note', e); return false; }
+}
+function sdOrderFields(orderId, calc, o, payment, note) {
+  const addr = [clip(o.city, 80), o.branch ? clip(o.branch, 160) : '', o.address ? clip(o.address, 160) : '', o.zip ? 'індекс ' + clip(o.zip, 5) : ''].filter(Boolean).join(', ');
+  const comment = [
+    `Замовлення з сайту ${orderId}`,
+    `Оплата: ${payment}${note ? ' — ' + note : ''}`,
+    `Доставка: ${clip(o.delivery, 60)}${Date.now() < Date.parse(PROMO_UNTIL) ? ' (безкоштовна, акція до 31.12)' : ''}`,
+    addr ? `Адреса: ${addr}` : '',
+    `Сума: ${calc.total} ₴${calc.discount ? ` (знижка ${calc.discount} ₴)` : ''}`,
+    o.comment ? `Коментар клієнта: ${clip(o.comment, 400)}` : ''
+  ].filter(Boolean).join('\n');
+  return {
+    fName: clip(o.name, 80), phone: clip(o.phone, 30), email: clip(o.email, 80),
+    externalId: orderId, shipping_address: addr, comment,
+    products: calc.lines.map(l => ({ id: l.id, sku: l.id, name: l.name, costPerItem: l.price, amount: l.qty }))
+  };
 }
 
 function orderMessage(orderId, calc, o, payment) {
@@ -158,11 +261,13 @@ async function readOrder(request, env) {
 async function payMono(request, env, h) {
   if (!env.MONO_TOKEN) return json(503, { ok: false, error: 'monopay ще не налаштовано' }, h);
   const { body, calc, o } = await readOrder(request, env);
-  const saved = await telegram(env, orderMessage(body.orderId, calc, o, 'monopay'));
+  const sdId = await sdCreateOrder(env, sdOrderFields(body.orderId, calc, o, 'Картка онлайн (monopay)', 'очікує оплати'), o, 'monopay');
+  const tg = await telegram(env, orderMessage(body.orderId, calc, o, 'monopay'));
+  const saved = !!sdId || tg;
   const self = new URL(request.url).origin;
   const payload = {
     amount: calc.total * 100, ccy: 980,
-    merchantPaymInfo: { reference: body.orderId, destination: `Замовлення ${body.orderId}: ${calc.description}`.slice(0, 280) },
+    merchantPaymInfo: { reference: typeof sdId === 'number' ? `${body.orderId}.${sdId}` : body.orderId, destination: `Замовлення ${body.orderId}: ${calc.description}`.slice(0, 280) },
     redirectUrl: `${siteUrl(env)}/?order=${encodeURIComponent(body.orderId)}`,
     webHookUrl: `${self}/mono-webhook`,
     validity: 3600
@@ -179,20 +284,23 @@ async function payMono(request, env, h) {
 /* Післяплата: лише надсилаємо замовлення менеджеру в Telegram */
 async function orderCod(request, env, h) {
   const { body, calc, o } = await readOrder(request, env);
-  const sent = await telegram(env, orderMessage(body.orderId, calc, o, 'Післяплата').replace('· очікує оплати', '· оплата при отриманні'));
-  return sent ? json(200, { ok: true, amount: calc.total }, h) : json(502, { ok: false, error: 'Telegram недоступний' }, h);
+  const sdId = await sdCreateOrder(env, sdOrderFields(body.orderId, calc, o, 'Післяплата', 'оплата при отриманні'), o, 'cod');
+  const tg = await telegram(env, orderMessage(body.orderId, calc, o, 'Післяплата').replace('· очікує оплати', '· оплата при отриманні'));
+  return (sdId || tg) ? json(200, { ok: true, amount: calc.total }, h) : json(502, { ok: false, error: 'Не вдалося зберегти замовлення' }, h);
 }
 
 async function payLiqpay(request, env, h) {
   if (!env.LIQPAY_PUBLIC_KEY || !env.LIQPAY_PRIVATE_KEY) return json(503, { ok: false, error: 'LiqPay ще не налаштовано' }, h);
   const { body, calc, o } = await readOrder(request, env);
-  const saved = await telegram(env, orderMessage(body.orderId, calc, o, 'LiqPay'));
+  const sdId = await sdCreateOrder(env, sdOrderFields(body.orderId, calc, o, 'Картка онлайн (LiqPay)', 'очікує оплати'), o, 'liqpay');
+  const tg = await telegram(env, orderMessage(body.orderId, calc, o, 'LiqPay'));
+  const saved = !!sdId || tg;
   const self = new URL(request.url).origin;
   const params = {
     version: 3, public_key: env.LIQPAY_PUBLIC_KEY, action: 'pay',
     amount: calc.total, currency: 'UAH',
     description: `Замовлення ${body.orderId}: ${calc.description}`.slice(0, 250),
-    order_id: body.orderId, language: 'uk',
+    order_id: typeof sdId === 'number' ? `${body.orderId}.${sdId}` : body.orderId, language: 'uk',
     result_url: `${siteUrl(env)}/?order=${encodeURIComponent(body.orderId)}`,
     server_url: `${self}/liqpay-callback`
   };
@@ -208,10 +316,15 @@ async function liqpayCallback(request, env) {
   if (!data || !safeEqual(await liqpaySign(data, env.LIQPAY_PRIVATE_KEY), signature)) { console.warn('LiqPay: bad signature'); return json(403, { ok: false }); }
   let p; try { p = JSON.parse(b64ToUtf8(data)); } catch (e) { return json(400, { ok: false }); }
   console.log('LiqPay', p.order_id, p.status, p.amount);
+  const [oid, sdId] = String(p.order_id || '').split('.');
   if (p.status === 'success' || p.status === 'sandbox') {
-    await telegram(env, `✅ Оплачено LiqPay\nЗамовлення: ${p.order_id}\nСума: ${p.amount} ${p.currency}${p.status === 'sandbox' ? '\n(тестовий платіж)' : ''}`);
+    const msg = `✅ Оплачено LiqPay: ${p.amount} ${p.currency}${p.status === 'sandbox' ? ' (тестовий платіж)' : ''}`;
+    await sdNote(env, sdId, msg);
+    await telegram(env, `${msg}\nЗамовлення: ${oid}`);
   } else if (['failure', 'error', 'reversed'].includes(p.status)) {
-    await telegram(env, `⚠️ LiqPay: ${p.status}\nЗамовлення: ${p.order_id}\n${p.err_description || ''}`);
+    const msg = `⚠️ LiqPay: ${p.status}${p.err_description ? ' — ' + p.err_description : ''}`;
+    await sdNote(env, sdId, msg);
+    await telegram(env, `${msg}\nЗамовлення: ${oid}`);
   }
   return json(200, { ok: true });
 }
@@ -225,10 +338,15 @@ async function monoWebhook(request, env) {
   if (!ok) { console.warn('mono: bad signature'); return json(403, { ok: false }); }
   let p; try { p = JSON.parse(body); } catch (e) { return json(400, { ok: false }); }
   console.log('mono', p.reference, p.status, p.amount, p.modifiedDate);
+  const [oid, sdId] = String(p.reference || '').split('.');
   if (p.status === 'success') {
-    await telegram(env, `✅ Оплачено monopay\nЗамовлення: ${p.reference}\nСума: ${(p.finalAmount || p.amount) / 100} ₴`);
+    const msg = `✅ Оплачено monopay: ${(p.finalAmount || p.amount) / 100} ₴`;
+    await sdNote(env, sdId, msg);
+    await telegram(env, `${msg}\nЗамовлення: ${oid}`);
   } else if (p.status === 'failure' || p.status === 'reversed') {
-    await telegram(env, `⚠️ monopay: ${p.status}\nЗамовлення: ${p.reference}\n${p.failureReason || ''}`);
+    const msg = `⚠️ monopay: ${p.status}${p.failureReason ? ' — ' + p.failureReason : ''}`;
+    await sdNote(env, sdId, msg);
+    await telegram(env, `${msg}\nЗамовлення: ${oid}`);
   }
   return json(200, { ok: true });
 }
@@ -240,7 +358,11 @@ async function lead(request, env, h) {
     if (!/^(\+?38)?0\d{9}$/.test(d) && !/^@?[A-Za-z0-9_]{4,32}$/.test(c)) return json(400, { ok: false, error: 'Невірний контакт' }, h);
     const msg = `🤝 Співпраця: заявка на комерційну пропозицію\n👤 ${clip(b.name, 60)}\n📞 ${clip(c, 40)}\n🏢 ${clip(b.business, 60)}`
       + (b.qty ? `\n📦 Кількість: ${clip(b.qty, 20)}` : '') + (b.comment ? `\n💬 ${clip(b.comment, 500)}` : '');
-    return (await telegram(env, msg)) ? json(200, { ok: true }, h) : json(502, { ok: false, error: 'Telegram недоступний' }, h);
+    const isPhone = /^(\+?38)?0\d{9}$/.test(d);
+    const sd = await sdCreate(env, { fName: clip(b.name, 60) || 'Співпраця', phone: isPhone ? clip(c, 30) : '', con_telegram: isPhone ? '' : clip(c, 40), company: clip(b.business, 60),
+      comment: msg.replace(/^🤝 /, '') });
+    const tg = await telegram(env, msg);
+    return (sd || tg) ? json(200, { ok: true }, h) : json(502, { ok: false, error: 'Не вдалося надіслати заявку' }, h);
   }
   const phone = String(b.phone || '').replace(/[^\d+]/g, '');
   if (!/^(\+?38)?0\d{9}$/.test(phone)) return json(400, { ok: false, error: 'Невірний номер' }, h);
@@ -253,8 +375,9 @@ async function lead(request, env, h) {
   } else {
     text = `🛏 Допомогти обрати ковдру\n👤 ${clip(b.name, 60) || 'без імені'}\n📞 ${clip(b.phone, 30)}`;
   }
-  const sent = await telegram(env, text);
-  return sent ? json(200, { ok: true }, h) : json(502, { ok: false, error: 'Telegram недоступний' }, h);
+  const sd = await sdCreate(env, { fName: clip(b.name, 60) || 'Без імені', phone: clip(b.phone, 30), comment: text.replace(/^\S+ /, '') });
+  const tg = await telegram(env, text);
+  return (sd || tg) ? json(200, { ok: true }, h) : json(502, { ok: false, error: 'Не вдалося надіслати заявку' }, h);
 }
 
 const NP_ALLOWED = {
