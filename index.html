@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Дюшес · Ковдри</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Стьобані ковдри від швейної студії Дюшес: фіолетова, біла, сіра й темно-рожева. Шиємо в Україні, доставка Новою Поштою та Укрпоштою, оплата MonoPay або LiqPay.">
+<meta name="description" content="Стьобані ковдри від швейної студії Дюшес у кольорах лаванда, оксамит, шавлія й пудра. Шиємо в Україні, доставка Новою Поштою та Укрпоштою, оплата MonoPay або LiqPay.">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="color-scheme" content="only light">
 <meta name="supported-color-schemes" content="light">
@@ -821,7 +821,7 @@ main > section > .wrap, .footer > .wrap{position:relative;z-index:1}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg>
         <span><b>Безкоштовна доставка</b> до Нового року</span>
       </p>
-      <div class="dots" aria-label="Кольори: фіолетова, біла, сіра, темно-рожева">
+      <div class="dots" aria-label="Кольори: лаванда, оксамит, шавлія, пудра">
         <i style="background:var(--c-violet)"></i><i style="background:var(--c-white)"></i><i style="background:var(--c-grey)"></i><i style="background:var(--c-rose)"></i>
         <span>4 кольори</span>
       </div>
@@ -829,7 +829,7 @@ main > section > .wrap, .footer > .wrap{position:relative;z-index:1}
     <div class="hero__media" data-hero-media>
       <picture>
         <img src="img/hero.jpg" width="960" height="1200" fetchpriority="high" decoding="async"
-             alt="Чотири стьобані ковдри Дюшес складені стосом у світлій спальні: біла, бузкова, ніжно-рожева і сіра з білим кантом">
+             alt="Чотири стьобані ковдри Дюшес складені стосом у світлій спальні: оксамит, лаванда, пудра і шавлія з білим кантом">
       </picture>
       <p class="hero__badge">Шиємо в Україні <span>·</span> власне виробництво</p>
     </div>
@@ -1606,11 +1606,11 @@ const CONFIG = {
     postal: 'м. Київ, вул. Тростянецька, 6г',   // поштова адреса
     esv: '0205031636/02055',                 // реєстраційний номер платника ЄСВ
     city: 'с. Малі Коростівці, Вінницька обл.',
-    phone: '',                   // ← телефон у документах (порожній — рядок приховано)
+    phone: '+38 (073) 151 71 79', // ← телефон у документах (порожній — рядок приховано)
     email: '',                   // ← email у документах (порожній — рядок приховано)
     iban: 'UA253052990000026008016226806',
     bank: 'АТ КБ «ПРИВАТБАНК», МФО 305299',
-    site: 'trochinskaja03-arch.github.io/Dushes',
+    site: 'dushes.com.ua',
     date: '«23» листопада 2026 року'
   },
   // Сторінка товару (відкривається при натисканні на фото в картці)
@@ -1630,9 +1630,9 @@ const CONFIG = {
   hero:  { photo: '', video: '' },   // напр. { photo:'img/stos.jpg', video:'img/hero.mp4' }
   about: { photo: 'img/violet-1.jpg', video: '' },
   contacts: {
-    phone: '+38 (0XX) XXX XX XX',    // ← телефон
+    phone: '+38 (073) 151 71 79',    // ← телефон
     email: '',                       // ← пошта
-    telegram: '',                    // ← Telegram, напр. 'dushes_ua'
+    telegram: '',                    // ← Telegram-нікнейм, напр. 'dushes_ua' (порожньо — відкриється чат за номером)
     instagram: 'dushes.com.ua',
     hours: 'Пн–Пт, 10:00–18:00'
   },
@@ -1641,13 +1641,13 @@ const CONFIG = {
 };
 
 const COLORS = {
-  violet: { name: 'Фіолетова',    hex: '#A97DB8', stitch: 'rgba(255,255,255,.55)', photo: 'img/violet-1.jpg', photos: ['img/violet-1.jpg', 'img/violet-3.jpg', 'img/violet-2.jpg'], tag: 'Хіт',
+  violet: { name: 'Лаванда',      hex: '#A97DB8', stitch: 'rgba(255,255,255,.55)', photo: 'img/violet-1.jpg', photos: ['img/violet-1.jpg', 'img/violet-3.jpg', 'img/violet-2.jpg'], tag: 'Хіт',
             desc: 'Глибокий і затишний відтінок. Додає спальні характеру й не маркий у щоденному користуванні.' },
-  white:  { name: 'Біла',         hex: '#F1EFEA', stitch: 'rgba(30,42,45,.22)',   photo: 'img/white-1.jpg', photos: ['img/white-1.jpg', 'img/white-3.jpg', 'img/white-2.jpg'], tag: '',
+  white:  { name: 'Оксамит',      hex: '#F1EFEA', stitch: 'rgba(30,42,45,.22)',   photo: 'img/white-1.jpg', photos: ['img/white-1.jpg', 'img/white-3.jpg', 'img/white-2.jpg'], tag: '',
             desc: 'Чиста й світла, як готельна постіль. Пасує до будь-якої білизни.' },
-  grey:   { name: 'Сіра',         hex: '#6E8796', stitch: 'rgba(255,255,255,.5)', photo: 'img/grey-1.jpg', photos: ['img/grey-1.jpg', 'img/grey-3.jpg', 'img/grey-2.jpg'], tag: '',
+  grey:   { name: 'Шавлія',       hex: '#6E8796', stitch: 'rgba(255,255,255,.5)', photo: 'img/grey-1.jpg', photos: ['img/grey-1.jpg', 'img/grey-3.jpg', 'img/grey-2.jpg'], tag: '',
             desc: 'Спокійний нейтральний колір для сучасних інтер’єрів. Найпрактичніша з чотирьох.' },
-  rose:   { name: 'Темно-рожева', hex: '#E8C7BE', stitch: 'rgba(255,255,255,.7)', photo: 'img/rose-1.jpg', photos: ['img/rose-1.jpg', 'img/rose-3.jpg', 'img/rose-2.jpg'], tag: '',
+  rose:   { name: 'Пудра',        hex: '#E8C7BE', stitch: 'rgba(255,255,255,.7)', photo: 'img/rose-1.jpg', photos: ['img/rose-1.jpg', 'img/rose-3.jpg', 'img/rose-2.jpg'], tag: '',
             desc: 'Яскрава й тепла. Подобається дітям і тим, хто любить колір у спальні.' }
 };
 
@@ -1715,6 +1715,14 @@ const FAQ = [
   mediaSlot($('[data-about-media]'), CONFIG.about, 'Ковдра Дюшес крупним планом');
   $('[data-year]').textContent = new Date().getFullYear();
   const ct = CONFIG.contacts;
+  const msgrHTML = c => {
+    const num = (c.phone || '').replace(/\D/g, '');
+    if (/X/.test(c.phone || '') || num.length < 12) return c.telegram ? `<a href="https://t.me/${esc(c.telegram.replace(/^@/, ''))}" target="_blank" rel="noopener">Telegram</a>` : '<span class="soon">незабаром</span>';
+    const tg = c.telegram ? 'https://t.me/' + c.telegram.replace(/^@/, '') : 'https://t.me/+' + num;
+    return [`<a href="${esc(tg)}" target="_blank" rel="noopener">Telegram</a>`,
+      `<a href="viber://chat?number=%2B${num}">Viber</a>`,
+      `<a href="https://wa.me/${num}" target="_blank" rel="noopener">WhatsApp</a>`].join(' · ');
+  };
   { const L = CONFIG.legal, ct0 = CONFIG.contacts;
     const val = { ...L };
     const label = { seller: 'ПІБ ФОП / ТОВ', ipn: 'РНОКПП / ЄДРПОУ', address: 'адреса реєстрації', postal: 'поштова адреса', esv: 'номер ЄСВ', city: 'місто', iban: 'IBAN', bank: 'банк', phone: 'телефон', email: 'email' };
@@ -1722,7 +1730,7 @@ const FAQ = [
   $('[data-contacts]').innerHTML = [
     `<li>Телефон: ${ct.phone && !/X/.test(ct.phone) ? `<a href="tel:${esc(ct.phone.replace(/[^+\d]/g, ''))}">${esc(ct.phone)}</a>` : '<span class="soon">незабаром</span>'}</li>`,
     `<li>E-mail: ${ct.email ? `<a href="mailto:${esc(ct.email)}">${esc(ct.email)}</a>` : '<span class="soon">незабаром</span>'}</li>`,
-    `<li>Telegram: ${ct.telegram ? `<a href="https://t.me/${esc(ct.telegram.replace(/^@/, ''))}" target="_blank" rel="noopener">@${esc(ct.telegram.replace(/^@/, ''))}</a>` : '<span class="soon">незабаром</span>'}</li>`
+    `<li>Месенджери: ${msgrHTML(ct)}</li>`
   ].filter(Boolean).join('');
   $('[data-faq]').innerHTML = FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><div class="faq__a">${typeof a === 'function' ? `<p>${esc(a())}</p>` : a}</div></details>`).join('');
 
@@ -1730,7 +1738,7 @@ const FAQ = [
   $('[data-colors]').innerHTML = Object.entries(COLORS).map(([k, c]) => `
     <article class="color" data-appear>
       <div class="color__media${c.photos ? ' gal' : ''}"${c.photos ? ' data-gal' : ''} data-open="${k}" title="Детальніше про ковдру">${c.photos
-        ? c.photos.map((src, i) => `<img class="gal__img${i ? '' : ' is-on'}" src="${esc(src)}" alt="Ковдра Дюшес, ${esc(c.name.toLowerCase())}${['', ', вигляд зверху, стьобання', ', у фірмовому чохлі'][i] || ''}" loading="lazy" decoding="async" width="720" height="960">`).join('')
+        ? c.photos.map((src, i) => `<img class="gal__img${i ? '' : ' is-on'}" src="${esc(src)}" alt="Ковдра Дюшес, колір ${esc(c.name.toLowerCase())}${['', ', вигляд зверху, стьобання', ', у фірмовому чохлі'][i] || ''}" loading="lazy" decoding="async" width="720" height="960">`).join('')
           + `<button type="button" class="gal__arrow gal__arrow--prev" data-gal-step="-1" aria-label="Попереднє фото"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>`
           + `<button type="button" class="gal__arrow gal__arrow--next" data-gal-step="1" aria-label="Наступне фото"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`
           + `<div class="gal__dots">${c.photos.map((_, i) => `<button type="button" aria-label="${['Фото ковдри', 'Стьобання зверху', 'Фото в чохлі'][i] || 'Фото'}" aria-pressed="${i ? 'false' : 'true'}" data-gal-i="${i}"></button>`).join('')}</div>`
@@ -1864,7 +1872,7 @@ const FAQ = [
   { const ct = CONFIG.contacts, box = $('[data-b2b-contacts]');
     const soon = '<span class="soon">незабаром</span>';
     box.innerHTML = `<li>Телефон: ${ct.phone && !/X/.test(ct.phone) ? `<a href="tel:${esc(ct.phone.replace(/[^+\d]/g, ''))}">${esc(ct.phone)}</a>` : soon}</li>`
-      + `<li>Telegram: ${ct.telegram ? `<a href="https://t.me/${esc(ct.telegram.replace(/^@/, ''))}" target="_blank" rel="noopener">@${esc(ct.telegram.replace(/^@/, ''))}</a>` : soon}</li>`
+      + `<li>Месенджери: ${msgrHTML(ct)}</li>`
       + `<li>E-mail: ${ct.email ? `<a href="mailto:${esc(ct.email)}">${esc(ct.email)}</a>` : soon}</li>`;
     const bf = $('#b2b-form'), berr = $('[data-b2b-error]');
     bf.addEventListener('submit', async e => {
@@ -1976,10 +1984,10 @@ const FAQ = [
   function showProduct(k) {
     if (!k) { document.title = baseTitle; return; }
     const c = COLORS[k], P = CONFIG.product, photos = c.photos || [];
-    document.title = `${P.name}, ${c.name.toLowerCase()} · Дюшес`;
+    document.title = `${P.name}, колір ${c.name.toLowerCase()} · Дюшес`;
     $('[data-pd]').innerHTML = `<div class="pd">
       <div class="pd__media">
-        <div class="color__media gal" data-gal>${photos.map((src, i) => `<img class="gal__img${i ? '' : ' is-on'}" src="${esc(src)}" alt="${esc(P.name)}, ${esc(c.name.toLowerCase())}${['', ', вигляд зверху, стьобання', ', у фірмовому чохлі'][i] || ''}" width="720" height="960">`).join('')}
+        <div class="color__media gal" data-gal>${photos.map((src, i) => `<img class="gal__img${i ? '' : ' is-on'}" src="${esc(src)}" alt="${esc(P.name)}, колір ${esc(c.name.toLowerCase())}${['', ', вигляд зверху, стьобання', ', у фірмовому чохлі'][i] || ''}" width="720" height="960">`).join('')}
           <button type="button" class="gal__arrow gal__arrow--prev" data-gal-step="-1" aria-label="Попереднє фото"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
           <button type="button" class="gal__arrow gal__arrow--next" data-gal-step="1" aria-label="Наступне фото"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
           <div class="gal__dots">${photos.map((_, i) => `<button type="button" aria-label="${['Фото ковдри', 'Стьобання зверху', 'Фото в чохлі'][i] || 'Фото'}" aria-pressed="${i ? 'false' : 'true'}" data-gal-i="${i}"></button>`).join('')}</div>
@@ -2072,7 +2080,7 @@ const FAQ = [
     const k = keyOf(color, sel[color]);
     if ((cart[k] || 0) >= MAX) { toast(`Максимум ${MAX} шт. одного розміру`); return; }
     cart[k] = Math.min(MAX, (cart[k] || 0) + n); save(); render();
-    if (!quiet) toast(`${COLORS[color].name}, ${SIZE[sel[color]].name.toLowerCase()} — у кошику`);
+    if (!quiet) toast(`«${COLORS[color].name}», ${SIZE[sel[color]].name.toLowerCase()} — у кошику`);
   }
   function needSize(color) {
     toast('Спершу оберіть розмір ковдри');
@@ -2109,7 +2117,7 @@ const FAQ = [
       const { c, z } = parseKey(k);
       return `<div class="citem">
         <div class="citem__sw" style="background:${c.hex}">${c.photo ? `<img src="${esc(c.photo)}" alt="">` : ''}</div>
-        <div><p class="citem__name">${esc(c.name)} ковдра</p><p class="citem__meta">${esc(z.name)} ${esc(z.dims)} см · ${money(z.price)} × ${n}</p></div>
+        <div><p class="citem__name">Ковдра «${esc(c.name)}»</p><p class="citem__meta">${esc(z.name)} ${esc(z.dims)} см · ${money(z.price)} × ${n}</p></div>
         <div class="qty"><button type="button" data-dec="${k}" aria-label="Менше: ${esc(c.name)}, ${esc(z.name)}">−</button><output aria-live="polite">${n}</output><button type="button" data-inc="${k}"${n >= MAX ? ' disabled' : ''} aria-label="Більше: ${esc(c.name)}, ${esc(z.name)}">+</button></div>
         <button type="button" class="trash trash--sm" data-del="${k}" aria-label="Прибрати з кошика: ${esc(c.name)}, ${esc(z.name)}" title="Прибрати з кошика"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
       </div>`;
@@ -2139,7 +2147,7 @@ const FAQ = [
     const bn = e.target.closest('[data-buynow]');
     if (bn) { const k = bn.dataset.buynow; if (!sel[k]) { needSize(k); return; } if (!cart[keyOf(k, sel[k])]) add(k, 1, true); goCart(); return; }
     const inc = e.target.closest('[data-inc]'); if (inc) { setQty(inc.dataset.inc, (cart[inc.dataset.inc] || 0) + 1); return; }
-    const del = e.target.closest('[data-del]'); if (del) { const it = parseKey(del.dataset.del); setQty(del.dataset.del, 0); toast(`${it.c.name}, ${it.z.name.toLowerCase()} — прибрано з кошика`); return; }
+    const del = e.target.closest('[data-del]'); if (del) { const it = parseKey(del.dataset.del); setQty(del.dataset.del, 0); toast(`«${it.c.name}», ${it.z.name.toLowerCase()} — прибрано з кошика`); return; }
     const dec = e.target.closest('[data-dec]'); if (dec) { setQty(dec.dataset.dec, (cart[dec.dataset.dec] || 0) - 1); return; }
     if (e.target.closest('[data-action="open-cart"]')) { openDrawer(); return; }
     if (e.target.closest('[data-checkout]')) { closeDrawer(); goCart(); return; }

@@ -27,7 +27,7 @@
 // Ціни задаються в SIZES нижче (окремо для кожного розміру).
 const DISCOUNTS = [];       // знижки за кількістю, напр. [{ min: 2, rate: 0.05 }] (зараз немає)
 const PROMO_UNTIL = '2026-12-31T23:59:59+02:00'; // безкоштовна доставка на честь запуску
-const COLORS = { violet: 'Фіолетова', white: 'Біла', grey: 'Сіра', rose: 'Темно-рожева' };
+const COLORS = { violet: 'Лаванда', white: 'Оксамит', grey: 'Шавлія', rose: 'Пудра' };
 // Розміри й ціни: мають збігатися з CONFIG.sizes в index.html. Сервер рахує суму сам і не довіряє цінам із браузера.
 const SIZES = {
   p: { name: 'Півтораспальна',  dims: '155×210', price: 2199 },
@@ -64,7 +64,7 @@ function calcOrder(items, env) {
     const size = SIZES[it && it.size];
     const qty = Math.floor(Number(it && it.qty));
     if (!name || !size || !(qty >= 1 && qty <= 100)) throw new Error('Невірний товар у кошику');
-    lines.push({ name: `Ковдра Дюшес, ${name.toLowerCase()}, ${size.name.toLowerCase()} ${size.dims}`, short: `${name}, ${size.name} ${size.dims}`, qty, price: size.price });
+    lines.push({ name: `Ковдра Дюшес «${name}», ${size.name.toLowerCase()} ${size.dims}`, short: `«${name}», ${size.name} ${size.dims}`, qty, price: size.price });
   }
   const qty = lines.reduce((a, l) => a + l.qty, 0);
   const sum = lines.reduce((a, l) => a + l.qty * l.price, 0);
