@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ковдри Дюшес — стьобані ковдри від виробника в Україні</title>
-<script>try{var L=new URLSearchParams(location.search).get('lang')||localStorage.getItem('dushes-lang')||(/^ru/i.test((navigator.languages||[navigator.language||''])[0]||'')?'ru':'uk');if(L==='ru'){document.documentElement.classList.add('i18n-wait');setTimeout(function(){document.documentElement.classList.remove('i18n-wait')},2500)}}catch(e){}</script>
+<script>try{var L=new URLSearchParams(location.search).get('lang')||(/^\/ru(\/|$)/.test(location.pathname)?'ru':null)||localStorage.getItem('dushes-lang')||(/^ru/i.test((navigator.languages||[navigator.language||''])[0]||'')?'ru':'uk');if(L==='ru'){document.documentElement.classList.add('i18n-wait');setTimeout(function(){document.documentElement.classList.remove('i18n-wait')},2500)}}catch(e){}</script>
 <style>html.i18n-wait body{visibility:hidden}</style>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Стьобані ковдри від швейної студії Дюшес у кольорах лаванда, оксамит, шавлія й пудра. Шиємо в Україні, доставка Новою Поштою та Укрпоштою, оплата MonoPay або LiqPay.">
@@ -14,8 +14,11 @@
 <meta property="og:locale" content="uk_UA">
 <meta property="og:title" content="Дюшес · Ковдри у чотирьох кольорах">
 <meta property="og:description" content="Шиємо самі. Обирайте колір і оплачуйте онлайн через MonoPay або LiqPay.">
-<link rel="icon" type="image/png" href="img/logo.png">
+<link rel="icon" type="image/png" href="/img/logo.png">
 <link rel="canonical" href="https://dushes.com.ua/">
+<link rel="alternate" hreflang="uk" href="https://dushes.com.ua/">
+<link rel="alternate" hreflang="ru" href="https://dushes.com.ua/ru/">
+<link rel="alternate" hreflang="x-default" href="https://dushes.com.ua/">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Дюшес">
@@ -26,7 +29,7 @@
 <meta property="og:image:alt" content="Чотири стьобані ковдри Дюшес складені стосом у світлій спальні">
 <meta property="og:locale:alternate" content="ru_RU">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="apple-touch-icon" href="img/logo.png">
+<link rel="apple-touch-icon" href="/img/logo.png">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "name": "Дюшес", "alternateName": "Дюшес — швейна студія", "url": "https://dushes.com.ua/", "logo": "https://dushes.com.ua/img/logo.png", "email": "info.dushes@icloud.com", "telephone": "+380731517179", "sameAs": ["https://www.instagram.com/dushes.com.ua/", "https://www.tiktok.com/@dushes.com.ua"]}, {"@context": "https://schema.org", "@type": "Product", "name": "Стьобана ковдра Дюшес «Хмарка»", "description": "Тепла стьобана ковдра з мікрофібри з наповнювачем шерстепон (напіввовна). Чотири кольори: лаванда, оксамит, шавлія, пудра. Розміри: півтораспальна 155×210 см і сімейна євро 200×220 см.", "image": ["https://dushes.com.ua/img/hero.jpg", "https://dushes.com.ua/img/violet-1.jpg", "https://dushes.com.ua/img/white-1.jpg", "https://dushes.com.ua/img/grey-1.jpg", "https://dushes.com.ua/img/rose-1.jpg"], "brand": {"@type": "Brand", "name": "Дюшес"}, "material": "Мікрофібра, шерстепон", "countryOfOrigin": "UA", "offers": {"@type": "AggregateOffer", "priceCurrency": "UAH", "lowPrice": "2199", "highPrice": "2499", "offerCount": "8", "availability": "https://schema.org/InStock", "url": "https://dushes.com.ua/", "seller": {"@type": "Organization", "name": "Дюшес"}}}]</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -395,8 +398,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .faqsec{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,#F4E9E3 0%,#FBF5F1 100%)}
 .faqsec__bg{position:absolute;inset:0;z-index:-1;overflow:hidden;background:#F4E9E3}
 /* розмита копія кадру заповнює краї, а саме відео показуємо цілим (ліжко видно повністю) */
-.faqsec__bg::before{content:"";position:absolute;inset:-40px;background:url("img/faq-bg.jpg") center/cover no-repeat;filter:blur(28px) saturate(1.05);opacity:.9}
-.faqsec__bg video{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);height:100%;width:auto;aspect-ratio:3/2;max-width:none;object-fit:cover;display:block;background:url("img/faq-bg.jpg") center/cover no-repeat;
+.faqsec__bg::before{content:"";position:absolute;inset:-40px;background:url("/img/faq-bg.jpg") center/cover no-repeat;filter:blur(28px) saturate(1.05);opacity:.9}
+.faqsec__bg video{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);height:100%;width:auto;aspect-ratio:3/2;max-width:none;object-fit:cover;display:block;background:url("/img/faq-bg.jpg") center/cover no-repeat;
   -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%)}
 .faqsec__bg::after{content:"";position:absolute;z-index:2;inset:0;background:linear-gradient(180deg,rgba(255,250,246,.35) 0%,rgba(255,250,246,.08) 40%,rgba(255,250,246,.08) 70%,rgba(255,250,246,.3) 100%)}
 .faqsec .wrap{position:relative}
@@ -803,7 +806,7 @@ main > section > .wrap, .footer > .wrap{position:relative;z-index:1}
 
 <header class="topbar">
   <div class="wrap">
-    <a class="logo" href="#main"><img src="img/logo.png" alt="Дюшес — швейна студія" width="368" height="120"></a>
+    <a class="logo" href="#main"><img src="/img/logo.png" alt="Дюшес — швейна студія" width="368" height="120"></a>
     <nav class="nav" aria-label="Основна навігація">
       <ul>
         <li><a href="#pro-nas" data-page-link>Про нас</a></li>
@@ -872,7 +875,7 @@ main > section > .wrap, .footer > .wrap{position:relative;z-index:1}
     </div>
     <div class="hero__media" data-hero-media>
       <picture>
-        <img src="img/hero.jpg" width="960" height="1200" fetchpriority="high" decoding="async"
+        <img src="/img/hero.jpg" width="960" height="1200" fetchpriority="high" decoding="async"
              alt="Чотири стьобані ковдри Дюшес складені стосом у світлій спальні: оксамит, лаванда, пудра і шавлія з білим кантом">
       </picture>
       <p class="hero__badge">Шиємо в Україні <span>·</span> власне виробництво</p>
@@ -951,13 +954,13 @@ main > section > .wrap, .footer > .wrap{position:relative;z-index:1}
           </a>
           <div class="pdrop" data-pdrop aria-hidden="true">
             <span class="pdrop__shadow"></span>
-            <img class="pdrop__pear" src="img/pear-drop.png" alt="" width="128" height="200" decoding="async">
+            <img class="pdrop__pear" src="/img/pear-drop.png" alt="" width="128" height="200" decoding="async">
           </div>
         </div>
       </div>
 
       <div class="gift">
-        <img class="xmas" src="img/xmas.png" alt="" width="306" height="326" decoding="async">
+        <img class="xmas" src="/img/xmas.png" alt="" width="306" height="326" decoding="async">
         <h3>Обери свою ковдру</h3>
         <p>Залиште свій номер, і ми допоможемо вам обрати потрібну ковдру.</p>
         <form id="lead-form" novalidate>
@@ -989,11 +992,11 @@ main > section > .wrap, .footer > .wrap{position:relative;z-index:1}
     <p class="kicker center">Догляд</p>
     <h2 class="h2 center">5 простих правил догляду за вашою ковдрою</h2>
     <ul class="care">
-      <li class="care__item" data-appear><img class="care__img" src="img/care-temp.jpg" alt="Термометр у воді: прання при 30–40 °C" width="600" height="450" loading="lazy" decoding="async"><div class="care__body"><h3>Прання при 30–40 °C</h3><p>На делікатному режимі.</p></div></li>
-      <li class="care__item" data-appear><img class="care__img" src="img/care-gel.jpg" alt="Пляшка рідкого гелю для прання" width="600" height="450" loading="lazy" decoding="async"><div class="care__body"><h3>Рідкий гель</h3><p>Без агресивних порошків та відбілювачів.</p></div></li>
-      <li class="care__item" data-appear><img class="care__img" src="img/care-spin.jpg" alt="Ковдра в барабані пральної машини" width="600" height="450" loading="lazy" decoding="async"><div class="care__body"><h3>Віджим до 600–800 об/хв</h3><p>Щоб зберегти повітряний об'єм.</p></div></li>
-      <li class="care__item" data-appear><img class="care__img" src="img/care-dry.jpg" alt="Ковдра сушиться в розправленому вигляді" width="600" height="450" loading="lazy" decoding="async"><div class="care__body"><h3>Сушіння в розправленому вигляді</h3><p>Подалі від батарей і прямого сонця.</p></div></li>
-      <li class="care__item" data-appear><img class="care__img" src="img/care-iron.jpg" alt="Праска відкладена в шухляду: мікрофібру не треба прасувати" width="600" height="450" loading="lazy" decoding="async"><div class="care__body"><h3>Без прасування</h3><p>Мікрофібра не мнеться і завжди виглядає охайно.</p></div></li>
+      <li class="care__item" data-appear><img class="care__img" src="/img/care-temp.jpg" alt="Термометр у воді: прання при 30–40 °C" width="600" height="450" loading="lazy" decoding="async"><div class="care__body"><h3>Прання при 30–40 °C</h3><p>На делікатному режимі.</p></div></li>
+      <li class="care__item" data-appear><img class="care__img" src="/img/care-gel.jpg" alt="Пляшка рідкого гелю для прання" width="600" height="450" loading="lazy" decoding="async"><div class="care__body"><h3>Рідкий гель</h3><p>Без агресивних порошків та відбілювачів.</p></div></li>
+      <li class="care__item" data-appear><img class="care__img" src="/img/care-spin.jpg" alt="Ковдра в барабані пральної машини" width="600" height="450" loading="lazy" decoding="async"><div class="care__body"><h3>Віджим до 600–800 об/хв</h3><p>Щоб зберегти повітряний об'єм.</p></div></li>
+      <li class="care__item" data-appear><img class="care__img" src="/img/care-dry.jpg" alt="Ковдра сушиться в розправленому вигляді" width="600" height="450" loading="lazy" decoding="async"><div class="care__body"><h3>Сушіння в розправленому вигляді</h3><p>Подалі від батарей і прямого сонця.</p></div></li>
+      <li class="care__item" data-appear><img class="care__img" src="/img/care-iron.jpg" alt="Праска відкладена в шухляду: мікрофібру не треба прасувати" width="600" height="450" loading="lazy" decoding="async"><div class="care__body"><h3>Без прасування</h3><p>Мікрофібра не мнеться і завжди виглядає охайно.</p></div></li>
     </ul>
   </div>
 </section>
@@ -1138,7 +1141,7 @@ main > section > .wrap, .footer > .wrap{position:relative;z-index:1}
 <!-- ============ 11. ПИТАННЯ ============ -->
 <section class="section faqsec" id="pytannia">
   <div class="faqsec__bg" aria-hidden="true">
-    <video muted loop playsinline preload="none" poster="img/faq-bg.jpg" data-bgvideo data-src="img/faq-bg.mp4" data-src-m="img/faq-bg-m.mp4"></video>
+    <video muted loop playsinline preload="none" poster="/img/faq-bg.jpg" data-bgvideo data-src="/img/faq-bg.mp4" data-src-m="/img/faq-bg-m.mp4"></video>
   </div>
   <div class="wrap narrow">
     <p class="kicker center">Питання</p>
@@ -1238,7 +1241,7 @@ main > section > .wrap, .footer > .wrap{position:relative;z-index:1}
       <div class="prodsec__videos">
       <figure class="prod">
         <div class="prod__frame">
-          <video class="prod__video" src="img/prod-1.mp4" poster="img/prod-1.jpg" preload="none" playsinline data-prod></video>
+          <video class="prod__video" src="/img/prod-1.mp4" poster="/img/prod-1.jpg" preload="none" playsinline data-prod></video>
           <button type="button" class="prod__play" data-prod-play aria-label="Дивитися відео зі звуком: Фігурне стьобання">
             <span class="prod__btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" fill="currentColor"/></svg></span>
             <span class="prod__hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><i>Дивитися </i>зі звуком · 0:20</span>
@@ -1248,7 +1251,7 @@ main > section > .wrap, .footer > .wrap{position:relative;z-index:1}
       </figure>
       <figure class="prod">
         <div class="prod__frame">
-          <video class="prod__video" src="img/prod-2.mp4" poster="img/prod-2.jpg" preload="none" playsinline data-prod></video>
+          <video class="prod__video" src="/img/prod-2.mp4" poster="/img/prod-2.jpg" preload="none" playsinline data-prod></video>
           <button type="button" class="prod__play" data-prod-play aria-label="Дивитися відео зі звуком: Від стьобання до пакування">
             <span class="prod__btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" fill="currentColor"/></svg></span>
             <span class="prod__hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><i>Дивитися </i>зі звуком · 0:33</span>
@@ -1258,7 +1261,7 @@ main > section > .wrap, .footer > .wrap{position:relative;z-index:1}
       </figure>
       <figure class="prod">
         <div class="prod__frame">
-          <video class="prod__video" src="img/prod-3.mp4" poster="img/prod-3.jpg" preload="none" playsinline data-prod></video>
+          <video class="prod__video" src="/img/prod-3.mp4" poster="/img/prod-3.jpg" preload="none" playsinline data-prod></video>
           <button type="button" class="prod__play" data-prod-play aria-label="Дивитися відео зі звуком: Наповнювач зблизька">
             <span class="prod__btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" fill="currentColor"/></svg></span>
             <span class="prod__hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><i>Дивитися </i>зі звуком · 0:29</span>
@@ -1523,7 +1526,7 @@ main > section > .wrap, .footer > .wrap{position:relative;z-index:1}
   <div class="wrap">
     <div class="footer__grid">
       <div class="footer__brand">
-        <a class="footer__logo" href="#main"><img src="img/logo.png" alt="Дюшес — швейна студія" width="368" height="120" loading="lazy"></a>
+        <a class="footer__logo" href="#main"><img src="/img/logo.png" alt="Дюшес — швейна студія" width="368" height="120" loading="lazy"></a>
         <p class="footer__tag">Затишні ковдри власного виробництва</p>
         <div class="footer__pills">
           <a class="fpill" href="https://www.instagram.com/dushes.com.ua/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>@dushes.com.ua</a>
@@ -1676,8 +1679,8 @@ const CONFIG = {
   },
   care: ['Власне виробництво', 'Стьобка по всій площі', 'Однакова якість у всіх кольорах'],
   // Фото: покладіть файли в папку img/ і впишіть назви. Відео — mp4 до ~8 МБ.
-  hero:  { photo: '', video: '' },   // напр. { photo:'img/stos.jpg', video:'img/hero.mp4' }
-  about: { photo: 'img/violet-1.jpg', video: '' },
+  hero:  { photo: '', video: '' },   // напр. { photo:'/img/stos.jpg', video:'/img/hero.mp4' }
+  about: { photo: '/img/violet-1.jpg', video: '' },
   contacts: {
     phone: '+38 (073) 151 71 79',    // ← телефон
     email: 'info.dushes@icloud.com', // ← пошта
@@ -1690,13 +1693,13 @@ const CONFIG = {
 };
 
 const COLORS = {
-  violet: { name: 'Лаванда',      hex: '#A97DB8', stitch: 'rgba(255,255,255,.55)', photo: 'img/violet-1.jpg', photos: ['img/violet-1.jpg', 'img/violet-3.jpg', 'img/violet-2.jpg'], tag: 'Хіт',
+  violet: { name: 'Лаванда',      hex: '#A97DB8', stitch: 'rgba(255,255,255,.55)', photo: '/img/violet-1.jpg', photos: ['/img/violet-1.jpg', '/img/violet-3.jpg', '/img/violet-2.jpg'], tag: 'Хіт',
             desc: 'Глибокий і затишний відтінок. Додає спальні характеру й не маркий у щоденному користуванні.' },
-  white:  { name: 'Оксамит',      hex: '#F1EFEA', stitch: 'rgba(30,42,45,.22)',   photo: 'img/white-1.jpg', photos: ['img/white-1.jpg', 'img/white-3.jpg', 'img/white-2.jpg'], tag: '',
+  white:  { name: 'Оксамит',      hex: '#F1EFEA', stitch: 'rgba(30,42,45,.22)',   photo: '/img/white-1.jpg', photos: ['/img/white-1.jpg', '/img/white-3.jpg', '/img/white-2.jpg'], tag: '',
             desc: 'Чиста й світла, як готельна постіль. Пасує до будь-якої білизни.' },
-  grey:   { name: 'Шавлія',       hex: '#6E8796', stitch: 'rgba(255,255,255,.5)', photo: 'img/grey-1.jpg', photos: ['img/grey-1.jpg', 'img/grey-3.jpg', 'img/grey-2.jpg'], tag: '',
+  grey:   { name: 'Шавлія',       hex: '#6E8796', stitch: 'rgba(255,255,255,.5)', photo: '/img/grey-1.jpg', photos: ['/img/grey-1.jpg', '/img/grey-3.jpg', '/img/grey-2.jpg'], tag: '',
             desc: 'Спокійний нейтральний колір для сучасних інтер’єрів. Найпрактичніша з чотирьох.' },
-  rose:   { name: 'Пудра',        hex: '#E8C7BE', stitch: 'rgba(255,255,255,.7)', photo: 'img/rose-1.jpg', photos: ['img/rose-1.jpg', 'img/rose-3.jpg', 'img/rose-2.jpg'], tag: '',
+  rose:   { name: 'Пудра',        hex: '#E8C7BE', stitch: 'rgba(255,255,255,.7)', photo: '/img/rose-1.jpg', photos: ['/img/rose-1.jpg', '/img/rose-3.jpg', '/img/rose-2.jpg'], tag: '',
             desc: 'Яскрава й тепла. Подобається дітям і тим, хто любить колір у спальні.' }
 };
 
@@ -1843,7 +1846,7 @@ const FAQ = [
   // Груша лежить поверх кута елемента, як брошка: заходить на нього приблизно на третину.
   const PEARS_DESKTOP = []; // груші-прикраси вимкнено
   const PEARS_MOBILE = [];
-  const PEAR_IMG = { normal: ['img/pear.png', 154 / 260], festive: ['img/pear-festive.png', 168 / 320] }; // святкова — з гірляндою й зірочкою
+  const PEAR_IMG = { normal: ['/img/pear.png', 154 / 260], festive: ['/img/pear-festive.png', 168 / 320] }; // святкова — з гірляндою й зірочкою
   const pearField = document.createElement('div');
   pearField.className = 'pear-field'; pearField.setAttribute('aria-hidden', 'true');
   document.body.prepend(pearField);
@@ -2664,10 +2667,15 @@ const FAQ = [
     if (l === 'ru') { busy = true; walk(document.head); walk(document.body); busy = false; mo.observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS }); }
     else { mo.disconnect(); restore(); }
     document.documentElement.classList.remove('i18n-wait');
+    // адреса сторінки: українська — /, російська — /ru/ (окрема сторінка для Google)
+    try {
+      const onRu = /^\/ru(\/|$)/.test(location.pathname), want = l === 'ru';
+      if (onRu !== want && /dushes\.com\.ua$/.test(location.hostname)) history.replaceState(history.state, '', (want ? '/ru/' : '/') + location.hash);
+    } catch (e) {}
   }
   let saved = null; try { saved = localStorage.getItem('dushes-lang'); } catch (e) {}
   const q = new URLSearchParams(location.search).get('lang');
-  let start = q === 'ru' || q === 'uk' ? q : saved;
+  let start = q === 'ru' || q === 'uk' ? q : /^\/ru(\/|$)/.test(location.pathname) ? 'ru' : saved;
   if (!start) { const first = (navigator.languages || [navigator.language || ''])[0] || ''; start = /^ru/i.test(first) ? 'ru' : 'uk'; }
   apply(start);
 
@@ -2680,7 +2688,10 @@ const FAQ = [
     menu.addEventListener('click', e => {
       const b = e.target.closest('[data-lang-set]'); if (!b) return;
       const l = b.dataset.langSet; try { localStorage.setItem('dushes-lang', l); } catch (err) {}
-      close(); if (l !== lang) apply(l);
+      close();
+      // на /ru/ текст уже перекладений у самому файлі — для української відкриваємо головну сторінку
+      if (l === 'uk' && document.documentElement.hasAttribute('data-ru-static')) { location.href = '/' + location.hash; return; }
+      if (l !== lang) apply(l);
     });
     document.addEventListener('click', e => { if (!box.contains(e.target)) close(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
