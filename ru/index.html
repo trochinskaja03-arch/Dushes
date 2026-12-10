@@ -30,7 +30,7 @@
 <meta property="og:locale:alternate" content="uk_UA">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="/img/logo.png">
-<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "name": "Дюшес", "alternateName": "Дюшес — швейная студия", "url": "https://dushes.com.ua/", "logo": "https://dushes.com.ua/img/logo.png", "email": "info.dushes@icloud.com", "telephone": "+380731517179", "sameAs": ["https://www.instagram.com/dushes.com.ua/", "https://www.tiktok.com/@dushes.com.ua"]}, {"@context": "https://schema.org", "@type": "Product", "name": "Стёганое одеяло Дюшес «Облачко»", "description": "Тёплое стёганое одеяло из микрофибры с наполнителем шерстепон (полушерсть). Четыре цвета: лаванда, бархат, шалфей, пудра. Размеры: полуторное 155×210 см и семейное евро 200×220 см.", "image": ["https://dushes.com.ua/img/hero.jpg", "https://dushes.com.ua/img/violet-1.jpg", "https://dushes.com.ua/img/white-1.jpg", "https://dushes.com.ua/img/grey-1.jpg", "https://dushes.com.ua/img/rose-1.jpg"], "brand": {"@type": "Brand", "name": "Дюшес"}, "material": "Микрофибра, шерстепон", "countryOfOrigin": "UA", "offers": {"@type": "AggregateOffer", "priceCurrency": "UAH", "lowPrice": "2199", "highPrice": "2499", "offerCount": "8", "availability": "https://schema.org/InStock", "url": "https://dushes.com.ua/ru/", "seller": {"@type": "Organization", "name": "Дюшес"}}}]</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "name": "Дюшес", "alternateName": "Дюшес — швейная студия", "url": "https://dushes.com.ua/", "logo": "https://dushes.com.ua/img/logo.png", "email": "info.dushes@icloud.com", "telephone": "+380731517179", "sameAs": ["https://www.instagram.com/dushes.com.ua/", "https://www.tiktok.com/@dushes.com.ua"]}, {"@context": "https://schema.org", "@type": "Product", "name": "Стёганое одеяло Дюшес «Облачко»", "description": "Тёплое стёганое одеяло из микрофибры с наполнителем шерстепон (полушерсть). Четыре цвета: лаванда, бархат, шалфей, пудра. Размеры: полуторное 155×210 см и семейное евро 200×220 см.", "image": ["https://dushes.com.ua/img/hero.jpg", "https://dushes.com.ua/img/violet-1.jpg", "https://dushes.com.ua/img/white-1.jpg", "https://dushes.com.ua/img/grey-1.jpg", "https://dushes.com.ua/img/rose-1.jpg"], "brand": {"@type": "Brand", "name": "Дюшес"}, "material": "Микрофибра, шерстепон", "countryOfOrigin": "UA", "offers": {"@type": "AggregateOffer", "priceCurrency": "UAH", "lowPrice": "2199", "highPrice": "2499", "offerCount": "8", "availability": "https://schema.org/InStock", "url": "https://dushes.com.ua/", "seller": {"@type": "Organization", "name": "Дюшес"}}}]</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap">
@@ -800,6 +800,24 @@ main > section > .wrap, .footer > .wrap{position:relative;z-index:1}
   .prod figcaption{margin-top:8px}.prod figcaption b{font-size:14px}.prod figcaption span{display:none}
 }
 </style>
+<meta name="facebook-domain-verification" content="7ah2f6fkgtjrbjfidbsczpn5vzdtei" />
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1154442660504749');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1154442660504749&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
 </head>
 <body>
 <a class="skip" href="#main">Перейти к содержимому</a>
@@ -1836,7 +1854,7 @@ const FAQ = [
           ok = r.ok;
         } catch (err) { ok = false; }
       }
-      if (ok) { lf.hidden = true; $('[data-lead-done]').hidden = false; }
+      if (ok) { px('Lead', { content_name: 'Допомога з вибором' }); lf.hidden = true; $('[data-lead-done]').hidden = false; }
       else { btn.disabled = false; btn.textContent = 'Допоможіть мені обрати'; lerr.textContent = 'Не вдалося надіслати номер. Спробуйте ще раз або напишіть нам в Instagram.'; lerr.hidden = false; }
     });
   }
@@ -1943,7 +1961,7 @@ const FAQ = [
           ok = r.ok;
         } catch (err) { ok = false; }
       }
-      if (ok) { bf.hidden = true; $('[data-b2b-done]').hidden = false; }
+      if (ok) { px('Lead', { content_name: 'B2B' }); bf.hidden = true; $('[data-b2b-done]').hidden = false; }
       else { btn.disabled = false; btn.textContent = 'Отримати комерційну пропозицію'; berr.textContent = 'Не вдалося надіслати заявку. Спробуйте ще раз або напишіть нам в Instagram.'; berr.hidden = false; }
     });
   }
@@ -2037,6 +2055,7 @@ const FAQ = [
     if (!k) { document.title = baseTitle; return; }
     const c = COLORS[k], P = CONFIG.product, photos = c.photos || [];
     document.title = `${P.name}, колір ${c.name.toLowerCase()} · Дюшес`;
+    px('ViewContent', { content_ids: [k], content_name: `${P.name} ${c.name}`, content_type: 'product', currency: 'UAH' });
     $('[data-pd]').innerHTML = `<div class="pd">
       <div class="pd__media">
         <div class="color__media gal" data-gal>${photos.map((src, i) => `<img class="gal__img${i ? '' : ' is-on'}" src="${esc(src)}" alt="${esc(P.name)}, колір ${esc(c.name.toLowerCase())}${['', ', вигляд зверху, стьобання', ', у фірмовому чохлі'][i] || ''}" width="720" height="960">`).join('')}
@@ -2119,10 +2138,12 @@ const FAQ = [
         ok = r.ok;
       } catch (err) { ok = false; }
     }
-    if (ok) { cform.hidden = true; $('[data-consult-done]').hidden = false; }
+    if (ok) { px('Contact', { content_name: 'Консультація з розміру' }); cform.hidden = true; $('[data-consult-done]').hidden = false; }
     else { b.disabled = false; b.textContent = 'Чекаю на консультацію'; cerr.textContent = 'Не вдалося надіслати. Спробуйте ще раз або напишіть нам в Instagram.'; cerr.hidden = false; }
   });
 
+  // Meta Pixel: безпечний виклик (якщо скрипт заблоковано — нічого не ламається)
+  function px(ev, data, opt) { try { if (window.fbq) fbq('track', ev, data || {}, opt || {}); } catch (e) {} }
   function toast(msg) {
     let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
     t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2200);
@@ -2132,6 +2153,7 @@ const FAQ = [
     const k = keyOf(color, sel[color]);
     if ((cart[k] || 0) >= MAX) { toast(`Максимум ${MAX} шт. одного розміру`); return; }
     cart[k] = Math.min(MAX, (cart[k] || 0) + n); save(); render();
+    try { px('AddToCart', { content_ids: [color], content_type: 'product', value: parseKey(k).z.price * n, currency: 'UAH' }); } catch (e) {}
     if (!quiet) toast(`«${COLORS[color].name}», ${SIZE[sel[color]].name.toLowerCase()} — у кошику`);
   }
   function needSize(color) {
@@ -2524,6 +2546,8 @@ const FAQ = [
 
     // Worker надсилає замовлення в Telegram, рахує суму й створює платіж; браузер переходить на сторінку банку
     let saved = false, finalId = orderId;
+    px('InitiateCheckout', { value: t.total, currency: 'UAH', num_items: t.qty, content_ids: items.map(i => i.id), content_type: 'product' });
+    try { localStorage.setItem('dushes-px-pending', JSON.stringify({ v: t.total, n: t.qty, ids: items.map(i => i.id), ts: Date.now() })); } catch (e) {}
     const endpoint = CONFIG.apiBase + (form.cardvia.value === 'liqpay' ? '/pay-liqpay' : '/pay-mono');
     try {
       const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -2556,6 +2580,14 @@ const FAQ = [
   if (qs.get('order')) {
     form.hidden = true; $('[data-thanks]').hidden = false;
     $('[data-order-id]').textContent = qs.get('order');
+    // Meta Pixel: Purchase — один раз на замовлення, сума з кошика перед переходом на оплату
+    try {
+      const pend = JSON.parse(localStorage.getItem('dushes-px-pending') || 'null');
+      if (pend && !qs.get('preview') && Date.now() - pend.ts < 6 * 3600e3) {
+        px('Purchase', { value: pend.v, currency: 'UAH', num_items: pend.n, content_ids: pend.ids, content_type: 'product' }, { eventID: 'order-' + qs.get('order') });
+      }
+      localStorage.removeItem('dushes-px-pending');
+    } catch (e) {}
     if (qs.get('cod')) $('[data-thanks-text]').textContent = 'Ми вже з турботою пакуємо вашу ковдру. Щойно посилка вирушить, надішлемо номер для відстеження. Оплатите зручно — при отриманні у відділенні.';
     else if (qs.get('preview')) $('[data-thanks-text]').textContent = 'Це прев’ю: тут клієнт повертається після оплати. Справжня оплата запрацює на GitHub Pages після налаштування Cloudflare Worker з ключами MonoPay і LiqPay.';
     cart = {}; save();
