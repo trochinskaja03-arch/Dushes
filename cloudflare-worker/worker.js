@@ -200,7 +200,8 @@ async function sdCreate(env, fields) {
     if (env.SALESDRIVE_FORM_KEY) body.form = env.SALESDRIVE_FORM_KEY;
     const j = await sdPost(env, '/handler/', body);
     if (!j) return null;
-    return (j.data && j.data.orderId) || true;
+    const oid = j.data && (j.data.orderId || j.data.id);
+    return oid && /^\d+$/.test(String(oid)) ? Number(oid) : true; // id завжди числом, щоб далі можна було додати примітку
   } catch (e) { console.error('salesdrive create', e); return null; }
 }
 /* Способи оплати й доставки з бази SalesDrive — підбираємо за назвою, щоб поля в заявці заповнювались самі */
