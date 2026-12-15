@@ -99,8 +99,51 @@ async function nextOrderNo(env) {
 const payRef = (no, sdId) => `dushes-${no}` + (typeof sdId === 'number' ? `.${sdId}` : '');
 const parseRef = ref => { const [a, sdId] = String(ref || '').split('.'); return { oid: a.replace(/^dushes-/, ''), sdId }; };
 
-/* Онлайн-оплата: щоб клієнт не чекав, заявку в SalesDrive створюємо у фоні, а її id запам'ятовуємо в D1 —
-   з нього webhook банку потім допише в заявку «✅ Оплачено». Без D1 — як раніше, чекаємо SalesDrive. */
+/* Онлайн-оплата: у SalesDrive (і на пошту) замовлення потрапляє ЛИШЕ після успішної оплати.
+   Поки клієнт платить, дані замовлення лежать у D1 (таблиця pending); webhook банку при статусі success
+   створює заявку в SalesDrive з позначкою «✅ Оплачено». Неоплачені замовлення в CRM не потрапляють. */
+async function ensurePending(env) {
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS pending (no TEXT PRIMARY KEY, data TEXT NOT NULL, created INTEGER NOT NULL, sd INTEGER)').run();
+}
+async function holdOnlineOrder(env, no, fields, o, payKey, tgText) {
+  if (!env.DB) return false;
+  try {
+    await ensurePending(env);
+    await env.DB.prepare('INSERT OR REPLACE INTO pending (no, data, created, sd) VALUES (?1, ?2, ?3, NULL)')
+      .bind(String(no), JSON.stringify({ fields, o, payKey, tgText }), Date.now()).run();
+    return true;
+  } catch (e) { console.error('pending save', e); return false; }
+}
+/* Викликається з webhook банку при успішній оплаті. Повертає id заявки SalesDrive (або '' ). Захищено від дублів:
+   банк може надіслати success кілька разів — заявку створюємо тільки один раз. */
+async function releasePaidOrder(env, no, paidNote) {
+  if (!env.DB) return '';
+  try {
+    await ensurePending(env);
+    const claim = await env.DB.prepare('UPDATE pending SET sd = -1 WHERE no = ?1 AND sd IS NULL').bind(String(no)).run();
+    if (!claim.meta || !claim.meta.changes) {
+      const row = await env.DB.prepare('SELECT sd FROM pending WHERE no = ?1').bind(String(no)).first();
+      return row && row.sd > 0 ? String(row.sd) : '';
+    }
+    const row = await env.DB.prepare('SELECT data FROM pending WHERE no = ?1').bind(String(no)).first();
+    const d = JSON.parse(row.data);
+    const id = await sdCreateOrder(env, d.fields, d.o, d.payKey);
+    if (typeof id === 'number') {
+      await env.DB.prepare('UPDATE pending SET sd = ?2 WHERE no = ?1').bind(String(no), id).run();
+      try { await env.DB.prepare('INSERT OR REPLACE INTO order_map (no, sd) VALUES (?1, ?2)').bind(String(no), id).run(); } catch (e) {}
+      await sdNote(env, id, paidNote);
+    } else if (!id) {
+      await env.DB.prepare('UPDATE pending SET sd = NULL WHERE no = ?1').bind(String(no)).run(); // дозволимо повтор при наступному webhook
+    }
+    await telegram(env, `${d.tgText.replace('· очікує оплати', '· ОПЛАЧЕНО')}\n${paidNote}`);
+    return typeof id === 'number' ? String(id) : '';
+  } catch (e) { console.error('pending release', e); return ''; }
+}
+async function pendingSd(env, no) {
+  if (!env.DB) return '';
+  try { await ensurePending(env); const row = await env.DB.prepare('SELECT sd FROM pending WHERE no = ?1').bind(String(no)).first(); return row && row.sd > 0 ? String(row.sd) : (row ? 'pending' : ''); }
+  catch (e) { return ''; }
+}
 async function saveOnlineOrder(env, ctx, no, fields, o, payKey, tgText) {
   const job = async () => {
     const id = await sdCreateOrder(env, fields, o, payKey);
@@ -300,7 +343,8 @@ async function readOrder(request, env) {
 async function payMono(request, env, h, ctx) {
   if (!env.MONO_TOKEN) return json(503, { ok: false, error: 'monopay ще не налаштовано' }, h);
   const { body, calc, o } = await readOrder(request, env);
-  const { sdId, saved } = await saveOnlineOrder(env, ctx, body.orderId, sdOrderFields(body.orderId, calc, o, 'Картка онлайн (monopay)', 'очікує оплати'), o, 'monopay', orderMessage(body.orderId, calc, o, 'monopay'));
+  const held = await holdOnlineOrder(env, body.orderId, sdOrderFields(body.orderId, calc, o, 'Картка онлайн (monopay)', 'очікує оплати'), o, 'monopay', orderMessage(body.orderId, calc, o, 'monopay'));
+  const { sdId, saved } = held ? { sdId: undefined, saved: true } : await saveOnlineOrder(env, ctx, body.orderId, sdOrderFields(body.orderId, calc, o, 'Картка онлайн (monopay)', 'очікує оплати'), o, 'monopay', orderMessage(body.orderId, calc, o, 'monopay'));
   const self = new URL(request.url).origin;
   const payload = {
     amount: calc.total * 100, ccy: 980,
@@ -329,7 +373,8 @@ async function orderCod(request, env, h) {
 async function payLiqpay(request, env, h, ctx) {
   if (!env.LIQPAY_PUBLIC_KEY || !env.LIQPAY_PRIVATE_KEY) return json(503, { ok: false, error: 'LiqPay ще не налаштовано' }, h);
   const { body, calc, o } = await readOrder(request, env);
-  const { sdId, saved } = await saveOnlineOrder(env, ctx, body.orderId, sdOrderFields(body.orderId, calc, o, 'Картка онлайн (LiqPay)', 'очікує оплати'), o, 'liqpay', orderMessage(body.orderId, calc, o, 'LiqPay'));
+  const held = await holdOnlineOrder(env, body.orderId, sdOrderFields(body.orderId, calc, o, 'Картка онлайн (LiqPay)', 'очікує оплати'), o, 'liqpay', orderMessage(body.orderId, calc, o, 'LiqPay'));
+  const { sdId, saved } = held ? { sdId: undefined, saved: true } : await saveOnlineOrder(env, ctx, body.orderId, sdOrderFields(body.orderId, calc, o, 'Картка онлайн (LiqPay)', 'очікує оплати'), o, 'liqpay', orderMessage(body.orderId, calc, o, 'LiqPay'));
   const self = new URL(request.url).origin;
   const params = {
     version: 3, public_key: env.LIQPAY_PUBLIC_KEY, action: 'pay',
@@ -351,15 +396,16 @@ async function liqpayCallback(request, env) {
   if (!data || !safeEqual(await liqpaySign(data, env.LIQPAY_PRIVATE_KEY), signature)) { console.warn('LiqPay: bad signature'); return json(403, { ok: false }); }
   let p; try { p = JSON.parse(b64ToUtf8(data)); } catch (e) { return json(400, { ok: false }); }
   console.log('LiqPay', p.order_id, p.status, p.amount);
-  const ref = parseRef(p.order_id), oid = ref.oid, sdId = await sdIdFor(env, ref.oid, ref.sdId);
+  const ref = parseRef(p.order_id), oid = ref.oid;
+  const pend = await pendingSd(env, oid);
   if (p.status === 'success' || p.status === 'sandbox') {
     const msg = `✅ Оплачено LiqPay: ${p.amount} ${p.currency}${p.status === 'sandbox' ? ' (тестовий платіж)' : ''}`;
-    await sdNote(env, sdId, msg);
-    await telegram(env, `${msg}\nЗамовлення №${oid}`);
+    if (pend) await releasePaidOrder(env, oid, msg);
+    else { await sdNote(env, await sdIdFor(env, ref.oid, ref.sdId), msg); await telegram(env, `${msg}\nЗамовлення №${oid}`); }
   } else if (['failure', 'error', 'reversed'].includes(p.status)) {
-    const msg = `⚠️ LiqPay: ${p.status}${p.err_description ? ' — ' + p.err_description : ''}`;
-    await sdNote(env, sdId, msg);
-    await telegram(env, `${msg}\nЗамовлення №${oid}`);
+    // неоплачене замовлення в CRM не створюємо; якщо заявка вже є (оплату потім повернули) — дописуємо примітку
+    const sdId = pend && pend !== 'pending' ? pend : (pend ? '' : await sdIdFor(env, ref.oid, ref.sdId));
+    if (sdId) await sdNote(env, sdId, `⚠️ LiqPay: ${p.status}${p.err_description ? ' — ' + p.err_description : ''}`);
   }
   return json(200, { ok: true });
 }
@@ -373,15 +419,15 @@ async function monoWebhook(request, env) {
   if (!ok) { console.warn('mono: bad signature'); return json(403, { ok: false }); }
   let p; try { p = JSON.parse(body); } catch (e) { return json(400, { ok: false }); }
   console.log('mono', p.reference, p.status, p.amount, p.modifiedDate);
-  const ref = parseRef(p.reference), oid = ref.oid, sdId = await sdIdFor(env, ref.oid, ref.sdId);
+  const ref = parseRef(p.reference), oid = ref.oid;
+  const pend = await pendingSd(env, oid);
   if (p.status === 'success') {
     const msg = `✅ Оплачено monopay: ${(p.finalAmount || p.amount) / 100} ₴`;
-    await sdNote(env, sdId, msg);
-    await telegram(env, `${msg}\nЗамовлення №${oid}`);
+    if (pend) await releasePaidOrder(env, oid, msg);
+    else { await sdNote(env, await sdIdFor(env, ref.oid, ref.sdId), msg); await telegram(env, `${msg}\nЗамовлення №${oid}`); }
   } else if (p.status === 'failure' || p.status === 'reversed') {
-    const msg = `⚠️ monopay: ${p.status}${p.failureReason ? ' — ' + p.failureReason : ''}`;
-    await sdNote(env, sdId, msg);
-    await telegram(env, `${msg}\nЗамовлення №${oid}`);
+    const sdId = pend && pend !== 'pending' ? pend : (pend ? '' : await sdIdFor(env, ref.oid, ref.sdId));
+    if (sdId) await sdNote(env, sdId, `⚠️ monopay: ${p.status}${p.failureReason ? ' — ' + p.failureReason : ''}`);
   }
   return json(200, { ok: true });
 }
