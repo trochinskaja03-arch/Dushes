@@ -260,12 +260,24 @@ async function sdNote(env, sdId, note) {
   try { return !!(await sdPost(env, '/api/order/note/', { orderId: Number(sdId), id: Number(sdId), text: note, note, comment: note, message: note })); }
   catch (e) { console.error('salesdrive note', e); return false; }
 }
+/* ПІБ для SalesDrive і ТТН Нової Пошти: окремо прізвище, ім'я, по батькові
+   (усе в одному полі «Ім'я» Нова Пошта відхиляє: «String too long»).
+   «Трощинська Юлія Андріївна» → прізвище, ім'я, по батькові; «Олена Коваленко» (як підказує форма) → ім'я, прізвище. */
+function splitName(full) {
+  const p = String(full || '').trim().replace(/\s+/g, ' ').split(' ').filter(Boolean).map(w => clip(w, 30));
+  if (p.length <= 1) return { fName: p[0] || '' };
+  const patr = w => /(ович|евич|йович|івна|ївна|овна|евна|ична|інична|ич)$/i.test(w);
+  if (p.length >= 3 && patr(p[2])) return { lName: p[0], fName: p[1], mName: p.slice(2).join(' ') };
+  if (p.length >= 3 && patr(p[1])) return { fName: p[0], mName: p[1], lName: p.slice(2).join(' ') };
+  if (p.length === 2) return { fName: p[0], lName: p[1] };
+  return { lName: p[0], fName: p[1], mName: p.slice(2).join(' ') };
+}
 function sdOrderFields(orderId, calc, o, payment, note) {
   const addr = [clip(o.city, 80), o.branch ? clip(o.branch, 160) : '', o.address ? clip(o.address, 160) : '', o.zip ? 'індекс ' + clip(o.zip, 5) : ''].filter(Boolean).join(', ');
   // У коментар — лише те, що написав клієнт; доставка, оплата й номер замовлення (externalId) йдуть в окремі поля
   const comment = clip(o.comment, 400);
   return {
-    fName: clip(o.name, 80), phone: clip(o.phone, 30), email: clip(o.email, 80),
+    ...splitName(o.name), phone: clip(o.phone, 30), email: clip(o.email, 80),
     externalId: orderId, shipping_address: addr, comment,
     products: calc.lines.map(l => ({ id: l.id, sku: l.id, name: l.name, costPerItem: l.price, amount: l.qty }))
   };
