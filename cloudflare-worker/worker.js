@@ -362,10 +362,12 @@ async function payMono(request, env, h, ctx) {
   return json(200, { ok: true, saved, orderId: body.orderId, pageUrl: j.pageUrl, amount: calc.total }, h);
 }
 
-/* Післяплата: лише надсилаємо замовлення менеджеру в Telegram */
+/* Післяплата: замовлення одразу створюється в SalesDrive з приміткою «підтвердити» */
 async function orderCod(request, env, h) {
   const { body, calc, o } = await readOrder(request, env);
   const sdId = await sdCreateOrder(env, sdOrderFields(body.orderId, calc, o, 'Післяплата', 'оплата при отриманні'), o, 'cod');
+  // Примітка для менеджера: замовлення треба підтвердити дзвінком або в месенджері перед відправкою
+  if (typeof sdId === 'number') await sdNote(env, sdId, `📞 ПІСЛЯПЛАТА — потрібно підтвердити замовлення: зателефонувати або написати клієнту (${clip(o.phone, 30)}) у Viber / Telegram / WhatsApp / SMS. Сума до сплати при отриманні: ${calc.total} ₴.`);
   const tg = await telegram(env, orderMessage(body.orderId, calc, o, 'Післяплата').replace('· очікує оплати', '· оплата при отриманні'));
   return (sdId || tg) ? json(200, { ok: true, orderId: body.orderId, amount: calc.total }, h) : json(502, { ok: false, error: 'Не вдалося зберегти замовлення' }, h);
 }
