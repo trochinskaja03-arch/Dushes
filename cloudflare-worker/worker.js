@@ -257,7 +257,7 @@ async function sdCreateOrder(env, fields, o, payKey) {
 }
 async function sdNote(env, sdId, note) {
   if (!sdOn(env) || !/^\d+$/.test(String(sdId || ''))) return false;
-  try { return !!(await sdPost(env, '/api/order/note/', { orderId: Number(sdId), note })); }
+  try { return !!(await sdPost(env, '/api/order/note/', { orderId: Number(sdId), id: Number(sdId), text: note, note, comment: note, message: note })); }
   catch (e) { console.error('salesdrive note', e); return false; }
 }
 function sdOrderFields(orderId, calc, o, payment, note) {
