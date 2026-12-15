@@ -33,7 +33,9 @@
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "name": "Дюшес", "alternateName": "Дюшес — швейна студія", "url": "https://dushes.com.ua/", "logo": "https://dushes.com.ua/img/logo.png", "email": "info.dushes@icloud.com", "telephone": "+380731517179", "sameAs": ["https://www.instagram.com/dushes.com.ua/", "https://www.tiktok.com/@dushes.com.ua"]}, {"@context": "https://schema.org", "@type": "Product", "name": "Стьобана ковдра Дюшес «Хмарка»", "description": "Тепла стьобана ковдра з мікрофібри з наповнювачем шерстепон (напіввовна). Чотири кольори: лаванда, оксамит, шавлія, пудра. Розміри: півтораспальна 155×210 см і сімейна євро 200×220 см.", "image": ["https://dushes.com.ua/img/hero.jpg", "https://dushes.com.ua/img/violet-1.jpg", "https://dushes.com.ua/img/white-1.jpg", "https://dushes.com.ua/img/grey-1.jpg", "https://dushes.com.ua/img/rose-1.jpg"], "brand": {"@type": "Brand", "name": "Дюшес"}, "material": "Мікрофібра, шерстепон", "countryOfOrigin": "UA", "offers": {"@type": "AggregateOffer", "priceCurrency": "UAH", "lowPrice": "2199", "highPrice": "2499", "offerCount": "8", "availability": "https://schema.org/InStock", "url": "https://dushes.com.ua/", "seller": {"@type": "Organization", "name": "Дюшес"}}}]</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap"></noscript>
+<link rel="preload" as="image" href="/img/hero.jpg" imagesrcset="/img/hero-600.jpg 600w, /img/hero.jpg 960w" imagesizes="(max-width:900px) 300px, 544px" fetchpriority="high">
 <style>
 /* Layout: Purrfect's 12-block sales page, re-dressed in Дюшес colours —
    white brick-wall ground, mint fabric bands, logo orange for every action, logo red for display accents. */
@@ -893,7 +895,7 @@ src="https://www.facebook.com/tr?id=1154442660504749&ev=PageView&noscript=1"
     </div>
     <div class="hero__media" data-hero-media>
       <picture>
-        <img src="/img/hero.jpg" width="960" height="1200" fetchpriority="high" decoding="async"
+        <img src="/img/hero.jpg" srcset="/img/hero-600.jpg 600w, /img/hero.jpg 960w" sizes="(max-width:900px) 300px, 544px" width="960" height="1200" fetchpriority="high" decoding="async"
              alt="Чотири стьобані ковдри Дюшес складені стосом у світлій спальні: оксамит, лаванда, пудра і шавлія з білим кантом">
       </picture>
       <p class="hero__badge">Шиємо в Україні <span>·</span> власне виробництво</p>
