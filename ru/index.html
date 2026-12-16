@@ -2594,14 +2594,23 @@ const FAQ = [
   if (qs.get('order')) {
     form.hidden = true; $('[data-thanks]').hidden = false;
     $('[data-order-id]').textContent = qs.get('order');
-    // Meta Pixel: Purchase — один раз на замовлення, сума з кошика перед переходом на оплату
-    try {
-      const pend = JSON.parse(localStorage.getItem('dushes-px-pending') || 'null');
-      if (pend && !qs.get('preview') && Date.now() - pend.ts < 6 * 3600e3) {
-        px('Purchase', { value: pend.v, currency: 'UAH', num_items: pend.n, content_ids: pend.ids, content_type: 'product' }, { eventID: 'order-' + qs.get('order') });
-      }
-      localStorage.removeItem('dushes-px-pending');
-    } catch (e) {}
+    // Meta Pixel: Purchase — лише за справжнє замовлення:
+    //   післяплата — сервер уже прийняв замовлення (на цю сторінку з ?cod=1 потрапляємо тільки після успіху);
+    //   онлайн-оплата — лише коли банк підтвердив оплату (питаємо сервер кілька разів, webhook може прийти із затримкою).
+    (async () => {
+      try {
+        const pend = JSON.parse(localStorage.getItem('dushes-px-pending') || 'null');
+        if (!pend || qs.get('preview') || Date.now() - pend.ts > 6 * 3600e3) { localStorage.removeItem('dushes-px-pending'); return; }
+        const fire = () => { px('Purchase', { value: pend.v, currency: 'UAH', num_items: pend.n, content_ids: pend.ids, content_type: 'product' }, { eventID: 'order-' + qs.get('order') }); localStorage.removeItem('dushes-px-pending'); };
+        if (qs.get('cod')) return fire();
+        for (let i = 0; i < 8; i++) {
+          const r = await fetch(CONFIG.apiBase + '/order-status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderId: qs.get('order') }) }).catch(() => null);
+          const j = r && r.ok ? await r.json().catch(() => ({})) : {};
+          if (j.paid) return fire();
+          await new Promise(res => setTimeout(res, 3000));
+        }
+      } catch (e) {}
+    })();
     if (qs.get('cod')) {
       $('[data-thanks-title]').textContent = 'Дякуємо, замовлення прийнято!';
       $('[data-thanks-text]').textContent = 'Найближчим часом ми зателефонуємо вам або напишемо у Viber, Telegram чи WhatsApp, щоб підтвердити замовлення. Одразу після підтвердження відправимо ковдру та надішлемо номер для відстеження. Оплата — при отриманні посилки.';

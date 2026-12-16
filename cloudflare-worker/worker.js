@@ -5,6 +5,7 @@
  *   POST /pay-mono        — записує замовлення в SalesDrive і створює рахунок monopay
  *   POST /pay-liqpay      — записує замовлення в SalesDrive і готує платіж LiqPay
  *   POST /order-cod       — замовлення з післяплатою → SalesDrive
+ *   POST /order-status    — чи підтвердив банк оплату (для події «Покупка» в Meta Pixel)
  *   POST /mono-webhook    — monobank повідомляє статус оплати (підпис перевіряється)
  *   POST /liqpay-callback — LiqPay повідомляє статус оплати (підпис перевіряється)
  *   POST /np              — підказки міст, відділень, поштоматів і вулиць Нової Пошти
@@ -138,6 +139,24 @@ async function releasePaidOrder(env, no, paidNote) {
     await telegram(env, `${d.tgText.replace('· очікує оплати', '· ОПЛАЧЕНО')}\n${paidNote}`);
     return typeof id === 'number' ? String(id) : '';
   } catch (e) { console.error('pending release', e); return ''; }
+}
+/* Позначка «оплачено» для сторінки «Дякуємо»: подію Meta «Покупка» сайт надсилає лише якщо банк підтвердив оплату */
+async function markPaid(env, no) {
+  if (!env.DB) return;
+  try {
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS paid (no TEXT PRIMARY KEY, at INTEGER NOT NULL)').run();
+    await env.DB.prepare('INSERT OR IGNORE INTO paid (no, at) VALUES (?1, ?2)').bind(String(no), Date.now()).run();
+  } catch (e) { console.error('mark paid', e); }
+}
+async function orderStatus(request, env, h) {
+  const body = await request.json().catch(() => ({}));
+  const no = String(body.orderId || '').replace(/[^0-9]/g, '').slice(0, 12);
+  if (!no || !env.DB) return json(200, { ok: true, paid: false }, h);
+  try {
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS paid (no TEXT PRIMARY KEY, at INTEGER NOT NULL)').run();
+    const row = await env.DB.prepare('SELECT no FROM paid WHERE no = ?1').bind(no).first();
+    return json(200, { ok: true, paid: !!row }, h);
+  } catch (e) { return json(200, { ok: true, paid: false }, h); }
 }
 async function pendingSd(env, no) {
   if (!env.DB) return '';
@@ -415,6 +434,7 @@ async function liqpayCallback(request, env) {
   const pend = await pendingSd(env, oid);
   if (p.status === 'success' || p.status === 'sandbox') {
     const msg = `✅ Оплачено LiqPay: ${p.amount} ${p.currency}${p.status === 'sandbox' ? ' (тестовий платіж)' : ''}`;
+    if (p.status === 'success') await markPaid(env, oid);
     if (pend) await releasePaidOrder(env, oid, msg);
     else { await sdNote(env, await sdIdFor(env, ref.oid, ref.sdId), msg); await telegram(env, `${msg}\nЗамовлення №${oid}`); }
   } else if (['failure', 'error', 'reversed'].includes(p.status)) {
@@ -438,6 +458,7 @@ async function monoWebhook(request, env) {
   const pend = await pendingSd(env, oid);
   if (p.status === 'success') {
     const msg = `✅ Оплачено monopay: ${(p.finalAmount || p.amount) / 100} ₴`;
+    await markPaid(env, oid);
     if (pend) await releasePaidOrder(env, oid, msg);
     else { await sdNote(env, await sdIdFor(env, ref.oid, ref.sdId), msg); await telegram(env, `${msg}\nЗамовлення №${oid}`); }
   } else if (p.status === 'failure' || p.status === 'reversed') {
@@ -544,6 +565,7 @@ export default {
         case '/pay-mono': return await payMono(request, env, h, ctx);
         case '/pay-liqpay': return await payLiqpay(request, env, h, ctx);
         case '/order-cod': return await orderCod(request, env, h);
+        case '/order-status': return await orderStatus(request, env, h);
         case '/np': return await novaPoshta(request, env, h);
         case '/up': return await ukrposhta(request, env, h);
         case '/lead': return await lead(request, env, h);
