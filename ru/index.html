@@ -730,7 +730,7 @@ main > section > .wrap, .footer > .wrap{position:relative;z-index:1}
 @media (max-width:380px){.logo img{width:96px!important}.topsoc{gap:4px}.soc--top{width:34px;height:34px}.soc--top svg{width:16px;height:16px}.cartbtn svg{width:18px;height:18px}.cartbtn b{min-width:20px;height:20px;font-size:12px}}
 @media (max-width:700px){
   .hero .wrap{grid-template-columns:1fr;gap:16px;padding-block:16px 36px}
-  .hero__media{order:-1;aspect-ratio:4/5;width:auto;max-width:100%;height:40vh;height:40svh;min-height:210px;max-height:none;justify-self:center;border-radius:28px}
+  .hero__media{order:-1;aspect-ratio:4/5;width:auto;max-width:100%;height:40vh;height:40svh;height:calc(var(--vh0,1svh) * 40);min-height:210px;max-height:none;justify-self:center;border-radius:28px}
   .hero .eyebrow{display:none}
   .hero__badge{display:none}
   .hero h1{font-size:clamp(28px,8.4vw,36px);margin:4px 0 10px}
@@ -802,6 +802,7 @@ main > section > .wrap, .footer > .wrap{position:relative;z-index:1}
   .prod figcaption{margin-top:8px}.prod figcaption b{font-size:14px}.prod figcaption span{display:none}
 }
 </style>
+<script>(function(){var w=0;function f(){if(innerWidth!==w){w=innerWidth;document.documentElement.style.setProperty("--vh0",innerHeight/100+"px")}}f();addEventListener("resize",f)})();</script>
 <meta name="facebook-domain-verification" content="7ah2f6fkgtjrbjfidbsczpn5vzdtei" />
 <!-- Meta Pixel Code -->
 <script>
