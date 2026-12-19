@@ -298,6 +298,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 @media (max-width:860px){
   .pd{grid-template-columns:1fr}
   .pd__media{position:static}
+  .pd__media .color__media{aspect-ratio:1/1}
+  .pd__media .gal__img{object-fit:cover}
+  #tovar.section{padding-top:14px}
+  #tovar .page__back{margin-bottom:12px;min-height:38px;font-size:14px}
+  .pd{gap:18px}
+  .pd__info{gap:12px}
   .pd__buy{grid-template-columns:1fr}
   .pd__specs th,.pd__specs td{display:block;width:auto;padding:4px 14px}
   .pd__specs th{padding-top:12px;border-top:1px solid var(--line)}
@@ -2103,16 +2109,16 @@ const FAQ = [
         <p class="kicker">Ковдра «Хмарка» · ${esc(c.name)}</p>
         <h1 class="pd__title" id="pd-title">${esc(P.name)}</h1>
         <p class="pd__sub">${esc(P.sub)}</p>
+        <p class="pd__price"><span class="pd__sum" data-price="${k}">${money((SIZE[sel[k]] || CONFIG.sizes[0]).price)}</span>${promoOn() ? '<small>Безкоштовна доставка до Нового року</small>' : ''}</p>
         <p class="pd__label">Колір</p>
-        <div class="pd__colors"><span class="pd__color"><span class="dot" style="background:${c.hex}"></span>${esc(c.name)}</span></div>
-        <p class="pd__short">${esc(P.short)}</p>
+        <div class="pd__colors">${Object.keys(COLORS).map(x => x === k ? `<span class="pd__color" aria-current="true"><span class="dot" style="background:${COLORS[x].hex}"></span>${esc(COLORS[x].name)}</span>` : `<a href="#kovdra-${x}"><span class="dot" style="background:${COLORS[x].hex}"></span>${esc(COLORS[x].name)}</a>`).join('')}</div>
         <p class="pd__label">Розмір</p>
         <div class="sizes" role="radiogroup" aria-label="Розмір ковдри">
           ${CONFIG.sizes.map(z => `<button type="button" class="size" role="radio" aria-checked="${sel[k] === z.id}" data-size="${z.id}" data-color="${k}"><b>${esc(z.name)}</b><span>${esc(z.dims)} см</span></button>`).join('')}
         </div>
-        <p class="pd__hint">Не впевнені з розміром? <button type="button" class="color__help" data-consult="${k}">Допоможемо підібрати</button></p>
-        <p class="pd__price"><span class="pd__sum" data-price="${k}">${money((SIZE[sel[k]] || CONFIG.sizes[0]).price)}</span>${promoOn() ? '<small>Безкоштовна доставка до Нового року</small>' : ''}</p>
         <div class="pd__buy"><div class="buy" data-buy="${k}"></div><button type="button" class="btn" data-buynow="${k}">Оформити замовлення</button></div>
+        <p class="pd__hint">Не впевнені з розміром? <button type="button" class="color__help" data-consult="${k}">Допоможемо підібрати</button></p>
+        <p class="pd__short">${esc(P.short)}</p>
         <ul class="pd__benefits">${P.benefits.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
       </div>
     </div>
