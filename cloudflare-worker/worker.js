@@ -487,6 +487,28 @@ async function lead(request, env, h) {
   }
   const phone = String(b.phone || '').replace(/[^\d+]/g, '');
   if (!/^(\+?38)?0\d{9}$/.test(phone)) return json(400, { ok: false, error: 'Невірний номер' }, h);
+  if (b.topic === 'quick' || b.topic === 'call') { // «Швидке замовлення» або «Передзвоніть мені» (кнопка-трубка): менеджер телефонує й оформлює сам
+    const isCall = b.topic === 'call';
+    const items = (Array.isArray(b.items) ? b.items : []).slice(0, 10)
+      .filter(it => it && COLORS[it.color] && SIZES[it.size])
+      .map(it => ({ color: it.color, size: it.size, qty: Math.max(1, Math.min(10, parseInt(it.qty, 10) || 1)) }));
+    if (!items.length && !isCall) return json(400, { ok: false, error: 'Оберіть ковдру' }, h);
+    const total = items.reduce((a, it) => a + SIZES[it.size].price * it.qty, 0);
+    const lines = items.map(it => `• ${COLORS[it.color]}, ${SIZES[it.size].name} ${SIZES[it.size].dims} × ${it.qty} — ${SIZES[it.size].price * it.qty} ₴`).join('\n');
+    const head = isCall ? '📞 ПЕРЕДЗВОНИТИ — клієнт натиснув «Передзвоніть мені» на сайті' : '⚡ ШВИДКЕ ЗАМОВЛЕННЯ — зателефонувати клієнту, уточнити доставку й оформити (або дізнатися причину відмови)';
+    const qtext = `${head}\n👤 ${clip(b.name, 60) || 'без імені'}\n📞 ${clip(b.phone, 30)}${b.lang === 'ru' ? '\n🌐 Російськомовна версія сайту' : ''}`
+      + (items.length ? `\n🛏 ${isCall ? 'У кошику: ' : ''}${items.length > 1 ? '\n' : ''}${lines}\n💰 Разом: ${total} ₴` + (isCall ? '' : ' (оплата при отриманні, доставка за акцією)') : '');
+    const products = items.map(it => ({ id: `dushes-${it.color}-${it.size}`, sku: `dushes-${it.color}-${it.size}`,
+      name: `Ковдра Дюшес «${COLORS[it.color]}», ${SIZES[it.size].name.toLowerCase()} ${SIZES[it.size].dims}`, costPerItem: SIZES[it.size].price, amount: it.qty }));
+    const fields = { fName: clip(b.name, 60) || (isCall ? 'Передзвонити' : 'Швидке замовлення'), phone: clip(b.phone, 30), comment: qtext.replace(/^\S+ /, '') };
+    let sd = await sdCreate(env, products.length ? { ...fields, products } : fields);
+    if (!sd) sd = await sdCreate(env, fields); // якщо SalesDrive не прийняв товари — хоча б контакт
+    if (typeof sd === 'number') await sdNote(env, sd, isCall
+      ? `📞 ПЕРЕДЗВОНИТИ клієнту (${clip(b.phone, 30)}): відповісти на питання, допомогти обрати й оформити замовлення.`
+      : `⚡ ШВИДКЕ ЗАМОВЛЕННЯ — зателефонувати клієнту (${clip(b.phone, 30)}), уточнити доставку й оформити. Якщо відмовляється — дізнатися причину.`);
+    const tg = await telegram(env, qtext);
+    return (sd || tg) ? json(200, { ok: true }, h) : json(502, { ok: false, error: 'Не вдалося надіслати заявку' }, h);
+  }
   let text;
   if (b.topic === 'size') {
     const color = COLORS[b.color], size = SIZES[b.size];
