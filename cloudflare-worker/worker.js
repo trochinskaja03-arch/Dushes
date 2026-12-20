@@ -432,9 +432,13 @@ async function liqpayCallback(request, env) {
   console.log('LiqPay', p.order_id, p.status, p.amount);
   const ref = parseRef(p.order_id), oid = ref.oid;
   const pend = await pendingSd(env, oid);
-  if (p.status === 'success' || p.status === 'sandbox') {
-    const msg = `✅ Оплачено LiqPay: ${p.amount} ${p.currency}${p.status === 'sandbox' ? ' (тестовий платіж)' : ''}`;
-    if (p.status === 'success') await markPaid(env, oid);
+  // Статуси, коли гроші з клієнта ВЖЕ списані: success; wait_compensation — зарахування разом добовим платежем;
+  // wait_accept — кошти списані, але магазин у LiqPay ще не пройшов перевірку (гроші надійдуть після активації).
+  const PAID = ['success', 'wait_compensation', 'wait_accept', 'sandbox'];
+  if (PAID.includes(p.status)) {
+    const msg = `✅ Оплачено LiqPay: ${p.amount} ${p.currency}` +
+      (p.status === 'sandbox' ? ' (тестовий платіж)' : p.status === 'wait_accept' ? ' — ⚠️ кошти списані з клієнта, але магазин LiqPay ще не активовано: гроші надійдуть після перевірки магазину в LiqPay' : '');
+    if (p.status !== 'sandbox') await markPaid(env, oid);
     if (pend) await releasePaidOrder(env, oid, msg);
     else { await sdNote(env, await sdIdFor(env, ref.oid, ref.sdId), msg); await telegram(env, `${msg}\nЗамовлення №${oid}`); }
   } else if (['failure', 'error', 'reversed'].includes(p.status)) {
